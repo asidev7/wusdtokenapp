@@ -48,5 +48,6 @@ ssh myvps 'chown -R wusd:wusd /opt/wusd-demo && cd /opt/wusd-demo/contracts \
 Si les ABI ou l'ordre des déploiements changent, relancer `npm run sync` dans `frontend/` et committer
 `src/contracts/generated.ts` : le build Vercel n'a pas Foundry et réutilise ce fichier.
 
-**Interface (Vercel, projet `wusdtokenapp`).** Dossier racine `frontend/`, variable `VITE_RPC_URL` = URL du RPC
-ci-dessus. `vercel deploy --prod` depuis `frontend/` publie la version locale.
+**Interface (Vercel, projet `wusdtokenapp`, relié à ce dépôt).** Dossier racine `frontend/`, variable
+`VITE_RPC_URL` = URL du RPC ci-dessus. Chaque push sur `main` redéploie la production ; les autres branches
+donnent une prévisualisation.
