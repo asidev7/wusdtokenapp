@@ -1,11 +1,26 @@
-/* Archivo variable (axes largeur 62–125 et graisse 100–900), hébergée localement : la page ne dépend pas de Google Fonts. */
+/* Polices hébergées localement (licence SIL OFL) : la page ne dépend d'aucun service externe. */
+/* Violet Sans n'existe qu'en une graisse : la plage 100–900 empêche le navigateur de fabriquer un faux gras. */
 @font-face {
-  font-family: "Archivo";
+  font-family: "Violet Sans";
   font-style: normal;
   font-weight: 100 900;
-  font-stretch: 62% 125%;
   font-display: swap;
-  src: url("/fonts/archivo-latin-var.woff2") format("woff2");
+  src: url("/fonts/violet-sans-regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Roboto Mono";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("/fonts/roboto-mono-latin-var.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -14,33 +29,29 @@
 @tailwind utilities;
 
 :root {
-  /* Papier de billet de banque et encre de gravure pour le contenu. */
-  --paper: 238 242 238; /* #eef2ee */
-  --sheet: 250 251 249; /* #fafbf9 */
-  --ink: 13 43 35; /* #0d2b23 */
-  --ink-2: 78 101 92; /* #4e655c */
-  --rule: 200 212 205; /* #c8d4cd */
-  --note: 26 107 79; /* #1a6b4f */
-  --note-deep: 17 76 56; /* #114c38 */
-  --foil: 140 100 24; /* #8c6418, or lisible sur papier */
-  --danger: 154 33 65; /* #9a2141 */
-  /* Bandeau de tête : le vert profond du verso d'un billet, la dorure à chaud. */
-  --vault: 13 43 35; /* #0d2b23 */
-  --vault-2: 24 61 50; /* #183d32 */
-  --on-vault: 234 240 236; /* #eaf0ec */
-  --on-vault-2: 155 181 169; /* #9bb5a9 */
-  --gold: 214 168 82; /* #d6a852, or lisible sur le vert */
-  --signal-live: 95 211 164; /* #5fd3a4, prévente ouverte */
-  --signal-alert: 228 114 143; /* #e4728f, pause ou remboursements */
-  color-scheme: light;
+  /* Thème sombre de launchpad : noir bleuté, gris graphite, violet électrique. */
+  --night: 9 9 14; /* #09090e, hero et pied de page */
+  --paper: 17 17 21; /* #111115, fond de page */
+  --sheet: 23 23 30; /* #17171e, cartes */
+  --raised: 33 33 38; /* #212126, champs et survols */
+  --ink: 239 239 229; /* #efefe5 */
+  --ink-2: 174 174 174; /* #aeaeae */
+  --rule: 53 53 57; /* #353539 */
+  --note: 114 76 232; /* #724ce8, actions */
+  --note-deep: 93 59 201; /* #5d3bc9 */
+  --foil: 176 115 255; /* #b073ff, accents lisibles sur fond sombre */
+  --sun: 255 208 88; /* #ffd058, palier en cours */
+  --danger: 242 114 122; /* #f2727a */
+  --signal-live: 95 211 164; /* #5fd3a4 */
+  --signal-alert: 242 114 122;
+  color-scheme: dark;
 }
 
 @layer base {
   html {
     background: rgb(var(--paper));
     color: rgb(var(--ink));
-    font-family: Archivo, system-ui, sans-serif;
-    font-variation-settings: "wdth" 100;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
   }
@@ -52,12 +63,9 @@
     outline: 2px solid rgb(var(--foil));
     outline-offset: 2px;
   }
-  .on-vault :focus-visible {
-    outline-color: rgb(var(--gold));
-  }
   ::selection {
     background: rgb(var(--note));
-    color: rgb(var(--sheet));
+    color: #fff;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -67,109 +75,71 @@
 }
 
 @layer components {
-  /* Chiffres élargis : la signature typographique de la page. */
+  /* Chiffres et titres en Violet Sans : la signature de la page. */
   .wide {
-    font-stretch: 125%;
-    font-variation-settings: "wdth" 125;
+    font-family: "Violet Sans", "Plus Jakarta Sans", sans-serif;
     font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
   }
   .semiwide {
-    font-stretch: 112%;
-    font-variation-settings: "wdth" 112;
+    font-family: "Violet Sans", "Plus Jakarta Sans", sans-serif;
+    letter-spacing: -0.005em;
   }
   .num {
     font-variant-numeric: tabular-nums;
   }
+  /* Petits libellés techniques, à la manière d'un terminal. */
+  .mono-label {
+    @apply font-mono text-xs text-ink-2;
+    letter-spacing: 0.02em;
+  }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-[0.95rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[0.95rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-primary {
-    @apply btn bg-note text-sheet hover:bg-note-deep;
+    @apply btn bg-note text-white hover:bg-note-deep;
   }
   .btn-quiet {
-    @apply btn border border-rule bg-transparent text-ink hover:border-ink-2 hover:bg-sheet;
+    @apply btn border border-rule bg-transparent text-ink hover:border-ink-2/60 hover:bg-raised;
   }
   .btn-danger {
-    @apply btn border border-danger/40 bg-transparent text-danger hover:bg-danger hover:text-sheet;
-  }
-  /* Boutons posés sur le bandeau vert. */
-  .btn-light {
-    @apply btn bg-on-vault text-vault hover:bg-white;
-  }
-  .btn-outline-light {
-    @apply btn border border-on-vault/25 bg-transparent text-on-vault hover:border-on-vault/60 hover:bg-vault-2;
+    @apply btn border border-danger/50 bg-transparent text-danger hover:bg-danger hover:text-night;
   }
 
   .field {
-    @apply w-full rounded-md border border-rule bg-sheet px-3 py-2.5 text-ink placeholder:text-ink-2/60 focus:border-note focus:outline-none;
+    @apply w-full rounded-lg border border-rule bg-raised px-3 py-2.5 text-ink placeholder:text-ink-2/60 focus:border-foil focus:outline-none;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink-2;
   }
 
   .section-title {
-    @apply semiwide text-[1.75rem] font-bold leading-tight tracking-tight sm:text-[2rem];
+    @apply font-display text-[2rem] leading-tight sm:text-[2.5rem];
   }
 
-  /* Ligne de perforation du ticket d'achat, avec une encoche de chaque côté. */
-  .perforation {
-    position: relative;
-    border-top: 2px dashed rgb(var(--rule));
-  }
-  .perforation::before,
-  .perforation::after {
-    content: "";
-    position: absolute;
-    top: -0.6875rem;
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: 9999px;
-    background: rgb(var(--vault));
-  }
-  .perforation::before {
-    left: -1.875rem;
-  }
-  .perforation::after {
-    right: -1.875rem;
-  }
-  @media (min-width: 640px) {
-    .perforation::before {
-      left: -2.125rem;
-    }
-    .perforation::after {
-      right: -2.125rem;
-    }
-  }
-
-  /* Hachures de gravure pour les paliers pas encore ouverts. */
+  /* Hachures pour les paliers pas encore ouverts. */
   .hatch {
-    background-image: repeating-linear-gradient(
-      135deg,
-      rgb(var(--rule) / 0.85) 0 1px,
-      transparent 1px 7px
-    );
+    background-image: repeating-linear-gradient(135deg, rgb(var(--rule) / 0.9) 0 1px, transparent 1px 7px);
   }
 }
 
-/* Une seule animation non sollicitée : la rosace guillochée se trace au chargement. */
-@keyframes engrave {
-  from {
-    stroke-dashoffset: 1;
+/* Une seule animation non sollicitée : la pièce du hero flotte. */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
   }
-  to {
-    stroke-dashoffset: 0;
+  50% {
+    transform: translateY(-14px);
   }
 }
-.engrave path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: engrave 2.4s cubic-bezier(0.45, 0.05, 0.2, 1) forwards;
+.float {
+  animation: float 6s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .engrave path {
+  .float {
     animation: none;
-    stroke-dashoffset: 0;
   }
 }
 

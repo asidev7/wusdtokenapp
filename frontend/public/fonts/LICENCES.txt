@@ -1,0 +1,12 @@
+Polices servies par le site (sous-ensemble latin pour Plus Jakarta Sans et Roboto Mono).
+
+Violet Sans — Violet Office (Calvin Waterman, Max Ackerman, James Tae)
+  Licence SIL Open Font License 1.1 : violet-sans-OFL.txt
+  Source : https://github.com/violetoffice/violet_sans
+
+Plus Jakarta Sans — Tokotype
+  Licence SIL Open Font License 1.1 : https://fonts.google.com/specimen/Plus+Jakarta+Sans/license
+  Source : https://github.com/tokotype/PlusJakartaSans
+
+Roboto Mono — Christian Robertson (Google)
+  Licence : https://fonts.google.com/specimen/Roboto+Mono/license

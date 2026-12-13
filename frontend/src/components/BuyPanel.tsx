@@ -68,7 +68,7 @@ export function BuyPanel() {
     return () => window.clearTimeout(timer);
   }, [data?.blockNumber, amount, paymentToken, account, candidate]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!data) return <aside className="h-[34rem] animate-pulse rounded-2xl bg-on-vault/10" aria-busy="true" />;
+  if (!data) return <aside className="h-[34rem] animate-pulse rounded-2xl border border-rule bg-sheet" aria-busy="true" />;
 
   const {sale, stages, token, user, ethUsd} = data;
   const phase = salePhase(sale, stages, now);
@@ -167,7 +167,7 @@ export function BuyPanel() {
 
   return (
     <aside
-      className="relative rounded-2xl bg-sheet p-5 text-ink shadow-[0_44px_90px_-40px_rgb(0_0_0/0.7)] ring-1 ring-black/5 sm:p-6"
+      className="relative rounded-2xl border border-rule bg-sheet p-5 shadow-[0_30px_80px_-40px_rgb(114_76_232/0.45)] sm:p-6"
       aria-labelledby="buy-heading"
     >
       <div className="flex items-start justify-between gap-3">
@@ -221,7 +221,7 @@ export function BuyPanel() {
             placeholder="0"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            className="wide min-w-0 flex-1 bg-transparent px-3 py-3 text-2xl font-bold focus:outline-none"
+            className="num min-w-0 flex-1 bg-transparent px-3 py-3 text-2xl font-bold focus:outline-none"
             aria-describedby="amount-help"
           />
           <span className="pr-2 font-semibold text-ink-2">{unit}</span>
@@ -237,9 +237,9 @@ export function BuyPanel() {
         </p>
       </div>
 
-      <div className="perforation mt-6 pt-5" aria-live="polite">
+      <div className="mt-6 border-t border-rule pt-5" aria-live="polite">
         <p className="text-sm text-ink-2">Vous recevez</p>
-        <p className="wide mt-1 text-3xl font-extrabold">
+        <p className="num mt-1 text-3xl font-extrabold">
           {quote && quote.buyerTokens > 0n ? fmtAmount(quote.buyerTokens, token.decimals) : "0"}{" "}
           <span className="text-lg font-bold text-ink-2">{token.symbol}</span>
         </p>

@@ -8,7 +8,7 @@ export function Toasts() {
         <div
           key={t.id}
           role={t.tone === "error" ? "alert" : "status"}
-          className={`pointer-events-auto flex w-full items-start gap-3 rounded-lg border bg-sheet px-4 py-3 shadow-[0_18px_40px_-20px_rgb(14_42_36/0.55)] ${
+          className={`pointer-events-auto flex w-full items-start gap-3 rounded-lg border bg-sheet px-4 py-3 shadow-[0_18px_40px_-20px_rgb(0_0_0/0.8)] ${
             t.tone === "error" ? "border-danger/50" : t.tone === "success" ? "border-note/50" : "border-rule"
           }`}
         >

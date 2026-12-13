@@ -23,7 +23,7 @@ export function ConnectDialog({open, onClose}: {open: boolean; onClose: () => vo
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-rule bg-sheet p-0 text-ink shadow-[0_24px_60px_-20px_rgb(14_42_36/0.45)] backdrop:bg-ink/40"
+      className="w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-rule bg-sheet p-0 text-ink shadow-[0_30px_80px_-30px_rgb(114_76_232/0.5)] backdrop:bg-black/70 backdrop:backdrop-blur-sm"
     >
       <div className="p-6">
         <div className="mb-5 flex items-start justify-between gap-4">

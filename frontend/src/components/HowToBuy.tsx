@@ -36,11 +36,11 @@ export function HowToBuy() {
   return (
     <ol className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
-        <li key={s.title} className="border-t-2 border-ink pt-4">
-          <span className="wide block text-4xl font-black text-foil" aria-hidden="true">
-            {i + 1}
+        <li key={s.title} className="rounded-2xl border border-rule bg-sheet p-5">
+          <span className="mono-label inline-flex h-8 w-8 items-center justify-center rounded-lg bg-note/15 text-sm text-foil" aria-hidden="true">
+            {String(i + 1).padStart(2, "0")}
           </span>
-          <h3 className="semiwide mt-3 text-lg font-bold">{s.title}</h3>
+          <h3 className="mt-4 font-display text-xl">{s.title}</h3>
           <p className="mt-2 max-w-[40ch] leading-relaxed text-ink-2">{s.text}</p>
         </li>
       ))}

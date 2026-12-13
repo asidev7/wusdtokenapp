@@ -5,19 +5,20 @@ import {BuyPanel} from "./components/BuyPanel";
 import {Contracts} from "./components/Contracts";
 import {DevTools} from "./components/DevTools";
 import {Faq} from "./components/Faq";
-import {Guilloche} from "./components/Guilloche";
-import {Header} from "./components/Header";
+import {Header, Logo} from "./components/Header";
 import {Hero} from "./components/Hero";
 import {HowToBuy} from "./components/HowToBuy";
 import {MyTokens} from "./components/MyTokens";
+import {ProjectCard} from "./components/ProjectCard";
 import {Referral} from "./components/Referral";
 import {Staircase} from "./components/Staircase";
 import {Timeline} from "./components/Timeline";
 import {Toasts} from "./components/Toasts";
 import {usePresale} from "./hooks/usePresale";
 import {useWallet} from "./hooks/useWallet";
-import {chain, isDemoChain, isLocalChain} from "./lib/config";
-import {fmtBps, fmtDuration, fmtUsd} from "./lib/format";
+import {chain, isDemoChain, isLocalChain, networkLabel} from "./lib/config";
+
+const REPO = "https://github.com/asidev7/wusdtokenapp";
 
 type TabId = "tokens" | "referral" | "activity" | "admin" | "dev";
 
@@ -42,79 +43,58 @@ export default function App() {
     if (data) document.title = `Prévente ${data.token.name} (${data.token.symbol})`;
   }, [data?.token.name, data?.token.symbol]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const name = data?.token.name ?? "MonToken";
+
   return (
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-sheet focus:px-3 focus:py-2 focus:text-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-sheet focus:px-3 focus:py-2"
       >
         Aller au contenu
       </a>
 
-      <div className="on-vault bg-vault text-on-vault">
-        {isDemoChain && (
-          <p className="border-b border-on-vault/10 bg-vault-2/70 text-sm text-on-vault-2">
-            <span className="mx-auto block max-w-page px-4 py-2 sm:px-6">
-              Démonstration sur un réseau de test : les USDT et {chain.nativeCurrency.symbol} utilisés n'ont aucune
-              valeur, et le réseau repart de zéro chaque nuit.
-            </span>
-          </p>
-        )}
-        <Header />
-      </div>
+      {isDemoChain && (
+        <p className="border-b border-rule/70 bg-note/15 text-sm text-ink">
+          <span className="mx-auto block max-w-page px-4 py-2 sm:px-6">
+            Démonstration sur un réseau de test : les USDT et {chain.nativeCurrency.symbol} utilisés n'ont aucune valeur,
+            et le réseau repart de zéro chaque nuit.
+          </span>
+        </p>
+      )}
+      <Header />
 
       <main id="main" tabIndex={-1} className="focus:outline-none">
-        <div className="on-vault relative isolate overflow-hidden bg-vault text-on-vault">
-          {/* Sur grand écran, la rosace se centre derrière le ticket d'achat (26rem de large, marge de 1,5rem). */}
-          <Guilloche className="pointer-events-none absolute -right-[13rem] top-[-4rem] -z-10 w-[34rem] max-w-none sm:-right-[9rem] sm:w-[42rem] lg:left-[min(calc(50%_+_23.5rem),calc(100%_-_14.5rem))] lg:right-auto lg:top-[22rem] lg:w-[44rem] lg:-translate-x-1/2 lg:-translate-y-1/2" />
-          <div className="mx-auto grid max-w-page grid-cols-1 gap-12 px-4 pb-16 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16 lg:pb-24 lg:pt-12">
-            <Hero />
-            <div id="acheter" className="scroll-mt-6">
-              <BuyPanel />
-            </div>
-          </div>
-        </div>
+        <Hero />
 
         <div className="mx-auto max-w-page px-4 sm:px-6">
           {error && (
-            <p className="mt-8 rounded-md border border-danger/40 bg-sheet px-4 py-3 text-danger" role="alert">
+            <p className="mt-8 rounded-lg border border-danger/50 bg-sheet px-4 py-3 text-danger" role="alert">
               {error}
             </p>
           )}
 
-          {data && (
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-6 py-10 sm:grid-cols-4">
-              <Term label="Au lancement" value={`${fmtBps(data.sale.tgeUnlockBps)} débloqués`} />
-              <Term
-                label="Ensuite"
-                value={`${fmtDuration(data.sale.cliffDuration)} de pause, puis ${fmtDuration(data.sale.vestingDuration)} de déblocage continu`}
-              />
-              <Term
-                label="Parrainage"
-                value={`+${fmtBps(data.sale.refereeBonusBps)} pour le filleul, +${fmtBps(data.sale.referralBonusBps)} pour le parrain`}
-              />
-              <Term label="Achat" value={`De ${fmtUsd(data.sale.minPurchaseUsd)} à ${fmtUsd(data.sale.maxPurchasePerWallet)} par wallet`} />
-            </dl>
-          )}
+          <Section id="projets" title="Projets" intro="La prévente en cours sur la plateforme, lue en direct sur la chaîne.">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
+              <ProjectCard />
+              <div id="acheter" className="scroll-mt-28 lg:sticky lg:top-24">
+                <BuyPanel />
+              </div>
+            </div>
 
-          <Section
-            id="paliers"
-            title="Paliers de prix"
-            intro="Le prix monte à chaque palier vendu. Les premiers paliers ajoutent un bonus en jetons à votre achat."
-          >
-            {data && <Staircase stages={data.stages} current={Number(data.sale.currentStage)} decimals={data.token.decimals} />}
-          </Section>
+            <div className="mt-16">
+              <SubTitle title="Paliers de prix" intro="Le prix monte à chaque palier vendu. Les premiers paliers ajoutent un bonus en jetons." />
+              <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-7">
+                {data && <Staircase stages={data.stages} current={Number(data.sale.currentStage)} decimals={data.token.decimals} />}
+              </div>
+            </div>
 
-          <Section
-            id="calendrier"
-            title="Calendrier"
-            intro="De l'ouverture au déblocage complet. Les dates suivent l'heure de la chaîne."
-          >
-            <Timeline />
-          </Section>
-
-          <Section id="comment-acheter" title="Comment acheter">
-            <HowToBuy />
+            <div className="mt-16">
+              <SubTitle title="Calendrier" intro="De l'ouverture au déblocage complet. Les dates suivent l'heure de la chaîne." />
+              <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-7">
+                <Timeline />
+              </div>
+            </div>
           </Section>
 
           <Section id="espace" title="Mon espace" intro="Vos jetons, leur déblocage, votre lien de parrainage et les derniers achats.">
@@ -144,32 +124,89 @@ export default function App() {
             </div>
           </Section>
 
-          <section id="questions" className="grid scroll-mt-6 gap-14 border-t border-rule py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
-            <div>
-              <h2 className="section-title">Questions fréquentes</h2>
-              <div className="mt-8">
+          <Section id="ressources" title="Ressources" intro="Tout ce qu'il faut pour acheter, suivre et vérifier la prévente.">
+            <div id="comment-acheter" className="scroll-mt-28">
+              <SubTitle title="Comment acheter" />
+              <HowToBuy />
+            </div>
+
+            <div className="mt-16 grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
+              <div id="questions" className="scroll-mt-28">
+                <SubTitle title="Questions fréquentes" />
                 <Faq />
               </div>
-            </div>
-            <div>
-              <h2 className="section-title">Contrats</h2>
-              <div className="mt-8">
-                <Contracts />
+              <div className="space-y-12">
+                <div id="contrats" className="scroll-mt-28">
+                  <SubTitle title="Contrats" />
+                  <Contracts />
+                </div>
+                <div>
+                  <SubTitle title="Documents" />
+                  <ul className="space-y-3">
+                    <ResourceLink href={REPO} title="Code source" text="Contrats, interface et déploiement, sur GitHub." />
+                    <ResourceLink
+                      href={`${REPO}/blob/main/contracts/AUDIT_NOTES.md`}
+                      title="Notes d'audit"
+                      text="Choix de conception et points à vérifier des contrats."
+                    />
+                  </ul>
+                </div>
               </div>
             </div>
-          </section>
+          </Section>
         </div>
       </main>
 
-      <footer className="on-vault bg-vault text-on-vault-2">
-        <div className="mx-auto grid max-w-page gap-6 px-4 py-10 text-sm leading-relaxed sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-12 sm:px-6">
-          <p className="font-semibold text-on-vault">
-            {data ? `${data.token.name} (${data.token.symbol})` : "Prévente"}
-          </p>
-          <p className="max-w-[72ch]">
-            Acheter des jetons comporte un risque de perte totale. Rien sur cette page n'est un conseil en
-            investissement. Les jetons achetés sont réclamables après le lancement, selon le calendrier publié plus haut.
-          </p>
+      <footer className="mt-8 border-t border-rule bg-night">
+        <div className="mx-auto grid max-w-page gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+          <div>
+            <a href="#accueil" className="inline-flex items-center gap-2.5">
+              <Logo />
+              <span className="font-display text-xl">{name}</span>
+            </a>
+            <p className="mt-4 max-w-[36ch] text-sm leading-relaxed text-ink-2">
+              Prévente du jeton {data?.token.symbol ?? "MTK"} : prix par paliers, paiement en USDT ou en ETH, déblocage
+              progressif après le lancement.
+            </p>
+            {isLocalChain && (
+              <p className="mono-label mt-5 inline-flex items-center gap-2 rounded-lg border border-rule px-2.5 py-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-sun" aria-hidden="true" />
+                {networkLabel}, identifiant de chaîne {chain.id}
+              </p>
+            )}
+          </div>
+          <FooterColumn
+            title="Plateforme"
+            links={[
+              {href: "#accueil", label: "Accueil"},
+              {href: "#projets", label: "Projets"},
+              {href: "#acheter", label: "Acheter"},
+              {href: "#espace", label: "Mon espace"},
+            ]}
+          />
+          <FooterColumn
+            title="Ressources"
+            links={[
+              {href: "#comment-acheter", label: "Comment acheter"},
+              {href: "#questions", label: "Questions fréquentes"},
+              {href: "#contrats", label: "Contrats"},
+            ]}
+          />
+          <FooterColumn
+            title="Développeurs"
+            links={[
+              {href: REPO, label: "Code source"},
+              {href: `${REPO}/blob/main/contracts/AUDIT_NOTES.md`, label: "Notes d'audit"},
+            ]}
+          />
+        </div>
+        <div className="border-t border-rule">
+          <div className="mx-auto flex max-w-page flex-col gap-3 px-4 py-6 text-sm text-ink-2 sm:px-6 lg:flex-row lg:justify-between lg:gap-10">
+            <p className="shrink-0">© {new Date().getFullYear()} {name}. Tous droits réservés.</p>
+            <p className="max-w-[80ch] lg:text-right">
+              Acheter des jetons comporte un risque de perte totale. Rien sur ce site n'est un conseil en investissement.
+            </p>
+          </div>
         </div>
       </footer>
       <Toasts />
@@ -179,23 +216,63 @@ export default function App() {
 
 function Section({id, title, intro, children}: {id: string; title: string; intro?: string; children: ReactNode}) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6 border-t border-rule py-16 sm:py-20">
-      <div className="mb-10 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:items-end lg:gap-12">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 pt-20 sm:pt-28">
+      <div className="mb-10">
         <h2 id={`${id}-title`} className="section-title">
           {title}
         </h2>
-        {intro && <p className="max-w-[60ch] text-lg leading-relaxed text-ink-2">{intro}</p>}
+        {intro && <p className="mt-3 max-w-[60ch] text-lg leading-relaxed text-ink-2">{intro}</p>}
       </div>
       {children}
     </section>
   );
 }
 
-function Term({label, value}: {label: string; value: string}) {
+function SubTitle({title, intro}: {title: string; intro?: string}) {
+  return (
+    <div className="mb-6">
+      <h3 className="font-display text-2xl">{title}</h3>
+      {intro && <p className="mt-2 max-w-[60ch] text-ink-2">{intro}</p>}
+    </div>
+  );
+}
+
+function ResourceLink({href, title, text}: {href: string; title: string; text: string}) {
+  return (
+    <li>
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="block rounded-xl border border-rule bg-sheet px-4 py-3.5 transition-colors hover:border-foil/60 hover:bg-raised"
+      >
+        <span className="block font-semibold">
+          {title}
+          <span className="sr-only"> (s'ouvre dans un nouvel onglet)</span>
+        </span>
+        <span className="mt-0.5 block text-sm text-ink-2">{text}</span>
+      </a>
+    </li>
+  );
+}
+
+function FooterColumn({title, links}: {title: string; links: {href: string; label: string}[]}) {
   return (
     <div>
-      <dt className="text-sm text-ink-2">{label}</dt>
-      <dd className="mt-1 font-semibold leading-snug">{value}</dd>
+      <h2 className="mono-label">{title}</h2>
+      <ul className="mt-4 space-y-2.5 text-[0.95rem]">
+        {links.map((l) => (
+          <li key={l.label}>
+            <a
+              href={l.href}
+              className="text-ink-2 transition-colors hover:text-ink"
+              {...(l.href.startsWith("http") ? {target: "_blank", rel: "noreferrer"} : {})}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

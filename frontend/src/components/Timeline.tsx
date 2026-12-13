@@ -58,10 +58,10 @@ export function Timeline() {
               }`}
               aria-hidden="true"
             />
-            <p className={`text-sm font-semibold ${state === "next" ? "text-foil" : "text-ink-2"}`}>
+            <p className={`mono-label ${state === "next" ? "text-foil" : ""}`}>
               {state === "past" ? "Passé" : state === "next" ? "Prochaine étape" : "À venir"}
             </p>
-            <h3 className="semiwide mt-1 text-lg font-bold leading-snug">{m.title}</h3>
+            <h3 className="mt-1 font-display text-xl leading-snug">{m.title}</h3>
             <p className="num mt-1 font-medium" title={fmtDate(m.at)}>
               {fmtShortDate(m.at)}
             </p>

@@ -16,15 +16,17 @@ export function fmtAmount(value: bigint, decimals: number, opts: {compact?: bool
   return new Intl.NumberFormat(LOCALE, {maximumFractionDigits: opts.digits ?? (Math.abs(n) >= 1000 ? 0 : 2)}).format(n);
 }
 
-/** Montant en dollars à 18 décimales : « 12 345,67 $ ». */
+/** Montant en dollars à 18 décimales : « 12 345,67 $ », ou en mode compact « 500 k $ », « 10 $ ». */
 export function fmtUsd(value: bigint, opts: {compact?: boolean} = {}): string {
   const n = toNumber(value, 18);
+  const big = n >= 100_000;
   return new Intl.NumberFormat(LOCALE, {
     style: "currency",
     currency: "USD",
     currencyDisplay: "narrowSymbol",
-    notation: opts.compact && n >= 100_000 ? "compact" : "standard",
-    maximumFractionDigits: opts.compact ? 1 : 2,
+    notation: opts.compact && big ? "compact" : "standard",
+    minimumFractionDigits: opts.compact && (big || Number.isInteger(n)) ? 0 : 2,
+    maximumFractionDigits: opts.compact ? (big ? 1 : Number.isInteger(n) ? 0 : 2) : 2,
   }).format(n);
 }
 

@@ -25,8 +25,8 @@ export function Staircase({stages, current, decimals}: {stages: readonly Stage[]
           <li key={i} className="relative h-full min-w-0 flex-1">
             <div className="absolute inset-x-0 min-w-0" style={{bottom: `calc(${height}% + 0.625rem)`}}>
               <span
-                className={`wide block truncate text-sm font-bold sm:text-lg ${
-                  state === "current" ? "text-foil" : state === "past" ? "text-ink-2" : "text-ink"
+                className={`wide block truncate text-sm sm:text-lg ${
+                  state === "current" ? "text-sun" : state === "past" ? "text-ink-2" : "text-ink"
                 }`}
               >
                 {fmtPrice(stage.price)}
@@ -41,7 +41,7 @@ export function Staircase({stages, current, decimals}: {stages: readonly Stage[]
             <div
               className={`absolute inset-x-0 bottom-0 overflow-hidden rounded-t-md ${
                 state === "current"
-                  ? "border-2 border-b-0 border-foil bg-sheet"
+                  ? "border-2 border-b-0 border-sun bg-sheet"
                   : state === "past"
                     ? "bg-note-deep"
                     : "hatch border border-b-0 border-rule bg-sheet/70"
@@ -51,7 +51,7 @@ export function Staircase({stages, current, decimals}: {stages: readonly Stage[]
               {state === "current" && (
                 <>
                   <div className="absolute inset-x-0 bottom-0 bg-note" style={{height: `${sold}%`}} />
-                  <span className="absolute inset-x-0 top-2.5 text-center text-xs font-semibold text-foil sm:text-sm">
+                  <span className="absolute inset-x-0 top-2.5 text-center text-xs font-semibold text-sun sm:text-sm">
                     Prix actuel
                   </span>
                 </>
@@ -60,7 +60,7 @@ export function Staircase({stages, current, decimals}: {stages: readonly Stage[]
           </li>
         ))}
       </ol>
-      <ol className="flex gap-2 border-t-2 border-ink pt-2 sm:gap-3" aria-hidden="true">
+      <ol className="flex gap-2 border-t border-ink-2 pt-2 sm:gap-3" aria-hidden="true">
         {steps.map(({stage, state}, i) => (
           <li key={i} className="min-w-0 flex-1 text-xs text-ink-2 sm:text-sm">
             <span className="font-semibold text-ink">Palier {i + 1}</span>
