@@ -27,8 +27,8 @@ export function ConnectDialog({open, onClose}: {open: boolean; onClose: () => vo
     >
       <div className="p-6">
         <div className="mb-5 flex items-start justify-between gap-4">
-          <h2 className="semiwide text-xl font-bold">Connecter un wallet</h2>
-          <button className="-m-1 rounded p-1 text-ink-2 hover:text-ink" onClick={onClose} aria-label="Fermer">
+          <h2 className="semiwide text-xl font-bold">Connect wallet</h2>
+          <button className="-m-1 rounded p-1 text-ink-2 hover:text-ink" onClick={onClose} aria-label="Close">
             <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden="true">
               <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
@@ -56,8 +56,8 @@ export function ConnectDialog({open, onClose}: {open: boolean; onClose: () => vo
           </ul>
         ) : (
           <p className="rounded-lg border border-dashed border-rule px-4 py-3 text-ink-2">
-            Aucun wallet détecté dans ce navigateur. Installez MetaMask, Rabby ou un autre wallet compatible, puis
-            rechargez la page.
+            No wallet found in this browser. Install MetaMask, Rabby or another compatible wallet, then reload the
+            page.
           </p>
         )}
 
@@ -65,9 +65,9 @@ export function ConnectDialog({open, onClose}: {open: boolean; onClose: () => vo
 
         {isLocalChain && (
           <div className="mt-6 border-t border-rule pt-5">
-            <h3 className="font-semibold">Comptes de test Anvil</h3>
+            <h3 className="font-semibold">Test accounts</h3>
             <p className="mt-1 text-sm text-ink-2">
-              Sans extension : ces comptes signent directement depuis la page. Ils n'existent que sur le réseau local.
+              No extension needed: these accounts sign directly from the page.
             </p>
             <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {testAccounts.map((a, i) => (

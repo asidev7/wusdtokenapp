@@ -18,9 +18,9 @@ export function MyTokens() {
   if (!account || !user) {
     return (
       <Empty>
-        <p>Connectez votre wallet pour voir vos jetons, leur calendrier de déblocage et les réclamer.</p>
+        <p>Connect your wallet to see your tokens, their vesting schedule, and claim them.</p>
         <button className="btn-primary mt-4" onClick={openConnectDialog}>
-          Connecter un wallet
+          Connect wallet
         </button>
       </Empty>
     );
@@ -35,7 +35,7 @@ export function MyTokens() {
     return (
       <Empty>
         <p>
-          Vous n'avez pas encore de {token.symbol}. Vos achats apparaîtront ici avec leur calendrier de déblocage.
+          You don't have any {token.symbol} yet. Your purchases will show up here with their vesting schedule.
         </p>
       </Empty>
     );
@@ -46,8 +46,8 @@ export function MyTokens() {
       "claim",
       {address: addresses.presale, abi: presaleAbi, functionName: "claim"},
       {
-        pending: `Réclamation de ${fmtAmount(info.claimableTokens, d)} ${token.symbol}`,
-        success: `${fmtAmount(info.claimableTokens, d)} ${token.symbol} envoyés dans votre wallet`,
+        pending: `Claiming ${fmtAmount(info.claimableTokens, d)} ${token.symbol}`,
+        success: `${fmtAmount(info.claimableTokens, d)} ${token.symbol} sent to your wallet`,
       },
     );
 
@@ -64,7 +64,7 @@ export function MyTokens() {
         functionName: "refund",
         args: [currency === "usdt" ? addresses.usdt : NATIVE],
       },
-      {pending: `Remboursement de ${label}`, success: `${label} remboursés`},
+      {pending: `Refunding ${label}`, success: `${label} refunded`},
     );
   };
 
@@ -72,42 +72,42 @@ export function MyTokens() {
     <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
       <div>
         <dl className="divide-y divide-rule border-y border-rule">
-          <Stat label="Jetons dus" value={`${fmtAmount(info.purchasedTokens, d)} ${token.symbol}`} strong />
-          {!sale.refundsEnabled && <Stat label="Débloqués à ce jour" value={fmtAmount(info.vestedTokens, d)} />}
-          <Stat label="Déjà réclamés" value={fmtAmount(info.claimedTokens, d)} />
-          <Stat label="Dans votre wallet" value={fmtAmount(user.tokenBalance, d)} />
-          <Stat label="Montant investi" value={fmtUsd(info.contributedUsd)} />
+          <Stat label="Tokens owed" value={`${fmtAmount(info.purchasedTokens, d)} ${token.symbol}`} strong />
+          {!sale.refundsEnabled && <Stat label="Unlocked to date" value={fmtAmount(info.vestedTokens, d)} />}
+          <Stat label="Already claimed" value={fmtAmount(info.claimedTokens, d)} />
+          <Stat label="In your wallet" value={fmtAmount(user.tokenBalance, d)} />
+          <Stat label="Amount contributed" value={fmtUsd(info.contributedUsd)} />
           {info.referralRewards > 0n && (
-            <Stat label="Dont récompenses de parrainage" value={fmtAmount(info.referralRewards, d)} />
+            <Stat label="Including referral rewards" value={fmtAmount(info.referralRewards, d)} />
           )}
         </dl>
 
         {sale.refundsEnabled ? (
           <div className="mt-6 rounded-lg border border-danger/40 p-4">
-            <h3 className="font-semibold text-danger">L'objectif minimal n'a pas été atteint</h3>
+            <h3 className="font-semibold text-danger">The soft cap was not reached</h3>
             <p className="mt-1 text-sm text-ink-2">
-              La prévente s'est terminée avec {fmtUsd(sale.totalRaisedUsd)} collectés sur {fmtUsd(sale.softCap)}{" "}
-              nécessaires. Récupérez votre paiement dans chaque devise utilisée. Le remboursement annule vos jetons.
+              The presale ended with {fmtUsd(sale.totalRaisedUsd)} raised out of the {fmtUsd(sale.softCap)} needed.
+              Get your payment back in each currency you used. A refund cancels your tokens.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {user.paidUsdt > 0n && (
                 <button className="btn-danger" disabled={busy !== undefined} onClick={() => void refund("usdt", user.paidUsdt)}>
-                  Rembourser {fmtAmount(user.paidUsdt, data.usdt.decimals)} {data.usdt.symbol}
+                  Refund {fmtAmount(user.paidUsdt, data.usdt.decimals)} {data.usdt.symbol}
                 </button>
               )}
               {user.paidNative > 0n && (
                 <button className="btn-danger" disabled={busy !== undefined} onClick={() => void refund("native", user.paidNative)}>
-                  Rembourser {fmtAmount(user.paidNative, 18, {digits: 4})} {chain.nativeCurrency.symbol}
+                  Refund {fmtAmount(user.paidNative, 18, {digits: 4})} {chain.nativeCurrency.symbol}
                 </button>
               )}
               {user.paidUsdt === 0n && user.paidNative === 0n && (
-                <p className="text-sm text-ink-2">Aucun paiement à rembourser sur ce wallet.</p>
+                <p className="text-sm text-ink-2">No payment to refund on this wallet.</p>
               )}
             </div>
           </div>
         ) : (
           <div className="mt-6">
-            <p className="text-sm text-ink-2">Réclamable maintenant</p>
+            <p className="text-sm text-ink-2">Claimable now</p>
             <p className="wide mt-1 text-3xl font-extrabold">
               {fmtAmount(info.claimableTokens, d)} <span className="text-lg text-ink-2">{token.symbol}</span>
             </p>
@@ -116,16 +116,16 @@ export function MyTokens() {
               disabled={!claimOpen || info.claimableTokens === 0n || busy !== undefined}
               onClick={() => void claim()}
             >
-              {busy === "claim" ? "Réclamation en cours…" : `Réclamer mes ${token.symbol}`}
+              {busy === "claim" ? "Claiming…" : `Claim my ${token.symbol}`}
             </button>
             <p className="mt-2 text-sm text-ink-2">
               {claimStart === 0
-                ? "La date de réclamation n'est pas encore fixée."
+                ? "The claim date has not been set yet."
                 : !claimOpen
-                  ? `Les réclamations ouvrent le ${fmtDate(claimStart)}, dans ${fmtCountdown(claimStart - now)}.`
+                  ? `Claiming opens on ${fmtDate(claimStart)}, in ${fmtCountdown(claimStart - now)}.`
                   : info.claimableTokens === 0n
-                    ? "Tout ce qui est débloqué a été réclamé. La suite se débloque progressivement."
-                    : "Les jetons partent directement vers ce wallet."}
+                    ? "Everything unlocked so far has been claimed. The rest unlocks gradually."
+                    : "Tokens are sent straight to this wallet."}
             </p>
           </div>
         )}
@@ -133,18 +133,18 @@ export function MyTokens() {
 
       {sale.refundsEnabled ? (
         <div>
-          <h3 className="font-semibold">Pas de distribution de jetons</h3>
+          <h3 className="font-semibold">No token distribution</h3>
           <p className="mt-1 max-w-[60ch] text-sm text-ink-2">
-            Comme l'objectif minimal n'est pas atteint, les {token.symbol} ne seront pas distribués : chaque acheteur
-            récupère ce qu'il a payé, dans la devise utilisée.
+            Since the soft cap was not reached, {token.symbol} will not be distributed: every buyer gets back what they
+            paid, in the currency they used.
           </p>
         </div>
       ) : (
       <div>
-        <h3 className="font-semibold">Calendrier de déblocage</h3>
+        <h3 className="font-semibold">Vesting schedule</h3>
         <p className="mt-1 max-w-[60ch] text-sm text-ink-2">
-          {fmtBps(sale.tgeUnlockBps)} au lancement du jeton, puis une pause de {fmtDuration(sale.cliffDuration)}, puis
-          le reste se débloque chaque seconde pendant {fmtDuration(sale.vestingDuration)}.
+          {fmtBps(sale.tgeUnlockBps)} at token launch, then a {fmtDuration(sale.cliffDuration)} cliff, then the rest
+          unlocks every second over {fmtDuration(sale.vestingDuration)}.
         </p>
         <VestingChart
           total={info.purchasedTokens}

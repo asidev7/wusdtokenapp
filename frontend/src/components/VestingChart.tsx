@@ -24,7 +24,7 @@ function vestedShare(t: number, p: Omit<Props, "total" | "decimals" | "symbol" |
 export function VestingChart(props: Props) {
   const {total, decimals, symbol, claimStart, cliff, duration, now} = props;
   if (claimStart === 0) {
-    return <p className="mt-6 text-sm text-ink-2">Le calendrier s'affichera quand la date de lancement sera fixée.</p>;
+    return <p className="mt-6 text-sm text-ink-2">The schedule will appear once the launch date is set.</p>;
   }
 
   const W = 560;
@@ -47,9 +47,9 @@ export function VestingChart(props: Props) {
     points.filter((_, i) => from + ((to - from) * i) / steps > claimStart).map((p) => `L${p}`).join(" ");
 
   const marks = [
-    {t: claimStart, label: "Lancement"},
-    ...(cliff > 0 ? [{t: claimStart + cliff, label: "Fin de la pause"}] : []),
-    {t: claimStart + span, label: "Tout débloqué"},
+    {t: claimStart, label: "Launch"},
+    ...(cliff > 0 ? [{t: claimStart + cliff, label: "Cliff ends"}] : []),
+    {t: claimStart + span, label: "Fully unlocked"},
   ];
   const nowInside = now > from && now < to;
   const nowShare = vestedShare(now, props);
@@ -59,7 +59,7 @@ export function VestingChart(props: Props) {
     <figure className="mt-5">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-labelledby="vesting-title">
         <title id="vesting-title">
-          Part débloquée de vos jetons dans le temps, de 0 au lancement jusqu'à 100 % le {fmtShortDate(claimStart + span)}
+          Share of your tokens unlocked over time, from 0 at launch to 100% on {fmtShortDate(claimStart + span)}
         </title>
         <line x1={pad.l} x2={W - pad.r} y1={y(0)} y2={y(0)} className="stroke-ink" strokeWidth="1" />
         <line x1={pad.l} x2={W - pad.r} y1={y(1)} y2={y(1)} className="stroke-rule" strokeDasharray="3 4" />
@@ -80,12 +80,12 @@ export function VestingChart(props: Props) {
       <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
         {marks.map((m) => (
           <span key={m.label}>
-            <span className="font-semibold text-ink">{m.label}</span> : {fmtShortDate(m.t)}
+            <span className="font-semibold text-ink">{m.label}</span>: {fmtShortDate(m.t)}
           </span>
         ))}
         {total > 0n && nowInside && (
           <span>
-            <span className="font-semibold text-foil">Aujourd'hui</span> : {fmtAmount(nowAmount, decimals)} {symbol}
+            <span className="font-semibold text-foil">Today</span>: {fmtAmount(nowAmount, decimals)} {symbol}
           </span>
         )}
       </figcaption>

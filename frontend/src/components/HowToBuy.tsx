@@ -1,5 +1,5 @@
 import {usePresale} from "../hooks/usePresale";
-import {chain, isLocalChain} from "../lib/config";
+import {chain} from "../lib/config";
 import {fmtShortDate, fmtUsd} from "../lib/format";
 
 /** Le parcours d'achat, dans l'ordre où l'acheteur le vit. */
@@ -13,23 +13,23 @@ export function HowToBuy() {
 
   const steps = [
     {
-      title: "Connectez un wallet",
-      text: `MetaMask, Rabby ou un autre wallet compatible.${isLocalChain ? " Sur ce réseau de test, des comptes prêts à l'emploi sont aussi proposés." : ""}`,
+      title: "Connect a wallet",
+      text: "MetaMask, Rabby or any other compatible wallet.",
     },
     {
-      title: "Choisissez le montant",
-      text: `En ${usdt.symbol} ou en ${native}, de ${fmtUsd(sale.minPurchaseUsd)} à ${fmtUsd(sale.maxPurchasePerWallet)} par wallet. Le devis affiche vos ${token.symbol} et le bonus avant toute signature.`,
+      title: "Choose an amount",
+      text: `In ${usdt.symbol} or ${native}, from ${fmtUsd(sale.minPurchaseUsd)} to ${fmtUsd(sale.maxPurchasePerWallet)} per wallet. The quote shows your ${token.symbol} and bonus before you sign anything.`,
     },
     {
-      title: "Confirmez l'achat",
-      text: `En ${usdt.symbol}, autorisez d'abord la prévente à prélever le montant, puis confirmez. En ${native}, une seule signature suffit.`,
+      title: "Confirm the purchase",
+      text: `With ${usdt.symbol}, first allow the presale to collect the amount, then confirm. With ${native}, a single signature is enough.`,
     },
     {
-      title: "Réclamez vos jetons",
+      title: "Claim your tokens",
       text:
         claim > 0
-          ? `À partir du ${fmtShortDate(claim)}, depuis l'onglet Mes jetons, au rythme du calendrier de déblocage.`
-          : "Après le lancement du jeton, depuis l'onglet Mes jetons, au rythme du calendrier de déblocage.",
+          ? `From ${fmtShortDate(claim)}, in the My tokens tab, following the vesting schedule.`
+          : "After the token launch, in the My tokens tab, following the vesting schedule.",
     },
   ];
 

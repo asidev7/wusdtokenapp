@@ -124,7 +124,7 @@ export function PresaleProvider({children}: {children: ReactNode}) {
       setError(undefined);
     } catch (e) {
       setError(
-        "Impossible de lire la prévente. Vérifiez que le nœud tourne et que les contrats sont déployés à ces adresses.",
+        "Unable to read the presale. Check that the node is running and the contracts are deployed at these addresses.",
       );
       console.error(e);
     } finally {

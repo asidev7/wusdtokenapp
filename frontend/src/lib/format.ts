@@ -1,13 +1,13 @@
 import {formatUnits, parseUnits} from "viem";
 
-const LOCALE = "fr-FR";
+const LOCALE = "en-US";
 
 /** Convertit un montant en unités de base en nombre décimal (précision suffisante pour l'affichage). */
 export function toNumber(value: bigint, decimals: number): number {
   return Number(formatUnits(value, decimals));
 }
 
-/** Montant de jetons : « 1 234,56 » ou « 40 M » en mode compact. */
+/** Montant de jetons : « 1,234.56 » ou « 40M » en mode compact. */
 export function fmtAmount(value: bigint, decimals: number, opts: {compact?: boolean; digits?: number} = {}): string {
   const n = toNumber(value, decimals);
   if (opts.compact && Math.abs(n) >= 100_000) {
@@ -16,7 +16,7 @@ export function fmtAmount(value: bigint, decimals: number, opts: {compact?: bool
   return new Intl.NumberFormat(LOCALE, {maximumFractionDigits: opts.digits ?? (Math.abs(n) >= 1000 ? 0 : 2)}).format(n);
 }
 
-/** Montant en dollars à 18 décimales : « 12 345,67 $ », ou en mode compact « 500 k $ », « 10 $ ». */
+/** Montant en dollars à 18 décimales : « $12,345.67 », ou en mode compact « $500K », « $10 ». */
 export function fmtUsd(value: bigint, opts: {compact?: boolean} = {}): string {
   const n = toNumber(value, 18);
   const big = n >= 100_000;
@@ -30,7 +30,7 @@ export function fmtUsd(value: bigint, opts: {compact?: boolean} = {}): string {
   }).format(n);
 }
 
-/** Prix unitaire en dollars (18 décimales), avec au moins trois décimales : « 0,010 $ ». */
+/** Prix unitaire en dollars (18 décimales), avec au moins trois décimales : « $0.010 ». */
 export function fmtPrice(value: bigint): string {
   return new Intl.NumberFormat(LOCALE, {
     style: "currency",
@@ -41,7 +41,7 @@ export function fmtPrice(value: bigint): string {
   }).format(toNumber(value, 18));
 }
 
-/** Points de base en pourcentage : 2000 → « 20 % ». */
+/** Points de base en pourcentage : 2000 → « 20% ». */
 export function fmtBps(bps: number | bigint): string {
   return new Intl.NumberFormat(LOCALE, {style: "percent", maximumFractionDigits: 2}).format(Number(bps) / 10_000);
 }
@@ -56,18 +56,18 @@ export function fmtShortDate(ts: number | bigint): string {
   );
 }
 
-/** Durée en secondes : « 30 jours », « 6 mois ». */
+/** Durée en secondes : « 30 days », « 6 months ». */
 export function fmtDuration(seconds: number | bigint): string {
   const s = Number(seconds);
-  if (s === 0) return "aucune";
+  if (s === 0) return "none";
   const days = Math.round(s / 86_400);
-  if (days >= 60 && days % 30 === 0) return `${days / 30} mois`;
-  if (days >= 1) return `${days} jour${days > 1 ? "s" : ""}`;
+  if (days >= 60 && days % 30 === 0) return `${days / 30} months`;
+  if (days >= 1) return `${days} day${days > 1 ? "s" : ""}`;
   const hours = Math.round(s / 3600);
-  return `${hours} heure${hours > 1 ? "s" : ""}`;
+  return `${hours} hour${hours > 1 ? "s" : ""}`;
 }
 
-/** Compte à rebours : « 12 j 04 h 09 min » ou « 04 min 09 s » sous une heure. */
+/** Compte à rebours : « 12d 04h 09m » ou « 04m 09s » sous une heure. */
 export function fmtCountdown(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
   const d = Math.floor(s / 86_400);
@@ -75,9 +75,9 @@ export function fmtCountdown(seconds: number): string {
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
   const pad = (n: number) => String(n).padStart(2, "0");
-  if (d > 0) return `${d} j ${pad(h)} h ${pad(m)} min`;
-  if (h > 0) return `${h} h ${pad(m)} min ${pad(sec)} s`;
-  return `${pad(m)} min ${pad(sec)} s`;
+  if (d > 0) return `${d}d ${pad(h)}h ${pad(m)}m`;
+  if (h > 0) return `${h}h ${pad(m)}m ${pad(sec)}s`;
+  return `${pad(m)}m ${pad(sec)}s`;
 }
 
 export function shortAddress(address: string): string {

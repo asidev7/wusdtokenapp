@@ -34,7 +34,7 @@ export function Staircase({stages, current, decimals}: {stages: readonly Stage[]
               {stage.bonusBps > 0 && (
                 <span className="block truncate text-xs text-ink-2 sm:text-sm">
                   +{fmtBps(stage.bonusBps)}
-                  <span className="hidden sm:inline"> de bonus</span>
+                  <span className="hidden sm:inline"> bonus</span>
                 </span>
               )}
             </div>
@@ -52,7 +52,7 @@ export function Staircase({stages, current, decimals}: {stages: readonly Stage[]
                 <>
                   <div className="absolute inset-x-0 bottom-0 bg-note" style={{height: `${sold}%`}} />
                   <span className="absolute inset-x-0 top-2.5 text-center text-xs font-semibold text-sun sm:text-sm">
-                    Prix actuel
+                    Current price
                   </span>
                 </>
               )}
@@ -63,10 +63,10 @@ export function Staircase({stages, current, decimals}: {stages: readonly Stage[]
       <ol className="flex gap-2 border-t border-ink-2 pt-2 sm:gap-3" aria-hidden="true">
         {steps.map(({stage, state}, i) => (
           <li key={i} className="min-w-0 flex-1 text-xs text-ink-2 sm:text-sm">
-            <span className="font-semibold text-ink">Palier {i + 1}</span>
+            <span className="font-semibold text-ink">Tier {i + 1}</span>
             <span className="num hidden truncate sm:block">
               {state === "past"
-                ? "Clôturé"
+                ? "Closed"
                 : `${fmtAmount(stage.tokensSold, decimals, {compact: true})} / ${fmtAmount(stage.tokensAvailable, decimals, {compact: true})}`}
             </span>
           </li>
@@ -76,7 +76,7 @@ export function Staircase({stages, current, decimals}: {stages: readonly Stage[]
         {stages
           .map(
             (s, i) =>
-              `Palier ${i + 1} : ${fmtPrice(s.price)}, ${fmtAmount(s.tokensSold, decimals)} sur ${fmtAmount(s.tokensAvailable, decimals)} jetons attribués`,
+              `Tier ${i + 1}: ${fmtPrice(s.price)}, ${fmtAmount(s.tokensSold, decimals)} of ${fmtAmount(s.tokensAvailable, decimals)} tokens allocated`,
           )
           .join(". ")}
       </figcaption>

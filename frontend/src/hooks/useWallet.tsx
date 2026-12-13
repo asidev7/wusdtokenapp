@@ -64,7 +64,7 @@ function useInjectedWallets(): InjectedWallet[] {
     const fallback = window.setTimeout(() => {
       const legacy = (window as unknown as {ethereum?: EIP1193Provider}).ethereum;
       if (found.size === 0 && legacy) {
-        setWallets([{uuid: "legacy", name: "Wallet du navigateur", icon: "", provider: legacy}]);
+        setWallets([{uuid: "legacy", name: "Browser wallet", icon: "", provider: legacy}]);
       }
     }, 400);
 
@@ -110,7 +110,7 @@ export function WalletProvider({children}: {children: ReactNode}) {
       remember({kind: "injected", uuid: wallet.uuid, name: wallet.name});
     } catch (e) {
       const code = (e as {code?: number}).code;
-      setError(code === 4001 ? "Connexion refusée dans le wallet." : (e as Error).message);
+      setError(code === 4001 ? "Connection rejected in the wallet." : (e as Error).message);
     } finally {
       setConnecting(false);
     }
@@ -175,7 +175,7 @@ export function WalletProvider({children}: {children: ReactNode}) {
     } catch (e) {
       const code = (e as {code?: number}).code;
       if (code !== 4902) {
-        setError("Changement de réseau refusé.");
+        setError("Network switch rejected.");
         return;
       }
       await provider.request({
@@ -183,7 +183,7 @@ export function WalletProvider({children}: {children: ReactNode}) {
         params: [
           {
             chainId: hexId,
-            chainName: isDemoChain ? "Prévente (démo Anvil)" : isLocalChain ? "Anvil (local)" : chain.name,
+            chainName: isDemoChain ? "USDV Network" : isLocalChain ? "Anvil (local)" : chain.name,
             rpcUrls: [RPC_URL],
             nativeCurrency: chain.nativeCurrency,
           },

@@ -1,5 +1,4 @@
 import {usePresale} from "../hooks/usePresale";
-import {chain, isDemoChain, isLocalChain} from "../lib/config";
 import {fmtBps, fmtDuration, fmtPrice, fmtShortDate, fmtUsd, shortAddress} from "../lib/format";
 
 /** Questions fréquentes, dont les réponses reprennent les paramètres réels du contrat. */
@@ -7,7 +6,7 @@ export function Faq() {
   const {data} = usePresale();
   if (!data) return null;
 
-  const {sale, stages, token, usdt} = data;
+  const {sale, stages, token} = data;
   const claim = Number(sale.claimStartTime);
   const cliff = Number(sale.cliffDuration);
   const first = stages[0];
@@ -15,56 +14,47 @@ export function Faq() {
 
   const items: {q: string; a: string}[] = [
     {
-      q: "Quand vais-je recevoir mes jetons ?",
+      q: "When will I receive my tokens?",
       a:
-        `Vos ${token.symbol} sont réservés dans le contrat dès l'achat. ` +
-        (claim > 0 ? `À partir du ${fmtShortDate(claim)}, ` : "Au lancement du jeton, ") +
-        `${fmtBps(sale.tgeUnlockBps)} sont réclamables` +
+        `Your ${token.symbol} are reserved in the contract as soon as you buy. ` +
+        (claim > 0 ? `From ${fmtShortDate(claim)}, ` : "At token launch, ") +
+        `${fmtBps(sale.tgeUnlockBps)} can be claimed` +
         (cliff > 0
-          ? ` ; après ${fmtDuration(cliff)} de pause, le reste se débloque chaque seconde pendant ${fmtDuration(sale.vestingDuration)}.`
-          : `, puis le reste se débloque chaque seconde pendant ${fmtDuration(sale.vestingDuration)}.`),
+          ? `; after a ${fmtDuration(cliff)} cliff, the rest unlocks every second over ${fmtDuration(sale.vestingDuration)}.`
+          : `, then the rest unlocks every second over ${fmtDuration(sale.vestingDuration)}.`),
     },
     sale.fundsMode === 1
       ? {
-          q: "Et si l'objectif minimal n'est pas atteint ?",
-          a: `Les fonds restent bloqués dans le contrat tant que ${fmtUsd(sale.softCap)} ne sont pas collectés. Si la prévente se termine en dessous, chaque acheteur récupère son paiement, dans la devise utilisée, depuis l'onglet Mes jetons.`,
+          q: "What if the soft cap is not reached?",
+          a: `Funds stay locked in the contract until ${fmtUsd(sale.softCap)} is raised. If the presale ends below that, every buyer gets their payment back, in the currency they used, from the My tokens tab.`,
         }
       : {
-          q: "Où vont les fonds ?",
-          a: `Chaque paiement part directement vers la trésorerie du projet (${shortAddress(sale.treasury)}). Aucun remboursement n'est prévu.`,
+          q: "Where do the funds go?",
+          a: `Each payment goes straight to the project treasury (${shortAddress(sale.treasury)}). No refunds are planned.`,
         },
     {
-      q: "Pourquoi le prix change-t-il ?",
+      q: "Why does the price change?",
       a:
         (first && last
-          ? `La prévente compte ${stages.length} paliers, de ${fmtPrice(first.price)} à ${fmtPrice(last.price)}. `
+          ? `The presale has ${stages.length} tiers, from ${fmtPrice(first.price)} to ${fmtPrice(last.price)}. `
           : "") +
-        "Quand les jetons d'un palier sont vendus, le prix passe au suivant. Si votre achat termine un palier, la partie restante est servie au prix suivant : le devis l'indique avant que vous signiez.",
+        "When a tier sells out, the price moves to the next one. If your purchase completes a tier, the remainder is filled at the next price, and the quote shows this before you sign.",
     },
     {
-      q: "Comment fonctionne le parrainage ?",
-      a: `Après un premier achat, votre lien apparaît dans l'onglet Parrainage. La personne qui l'utilise pour son premier achat reçoit ${fmtBps(sale.refereeBonusBps)} de jetons en plus, et vous ${fmtBps(sale.referralBonusBps)} des jetons qu'elle achète, sur cet achat comme sur les suivants.`,
+      q: "How does the referral program work?",
+      a: `After your first purchase, your link appears in the Referral tab. Anyone who uses it for their first purchase gets ${fmtBps(sale.refereeBonusBps)} extra tokens, and you receive ${fmtBps(sale.referralBonusBps)} of the tokens they buy, on that purchase and every later one.`,
     },
     {
-      q: "Y a-t-il des limites d'achat ?",
-      a: `Chaque achat doit atteindre ${fmtUsd(sale.minPurchaseUsd)}, et un wallet ne peut pas dépasser ${fmtUsd(sale.maxPurchasePerWallet)} au total. La collecte s'arrête à ${fmtUsd(sale.hardCap)}.`,
+      q: "Are there purchase limits?",
+      a: `Each purchase must be at least ${fmtUsd(sale.minPurchaseUsd)}, and a wallet cannot exceed ${fmtUsd(sale.maxPurchasePerWallet)} in total. The raise stops at ${fmtUsd(sale.hardCap)}.`,
     },
   ];
-
-  if (isLocalChain) {
-    items.push({
-      q: "Ces fonds sont-ils réels ?",
-      a:
-        `Non. Cette version tourne sur un réseau de test : les ${usdt.symbol} et les ${chain.nativeCurrency.symbol} n'ont aucune valeur et s'obtiennent dans l'onglet Outils de test.` +
-        (isDemoChain ? " Le réseau est partagé entre tous les visiteurs et repart de zéro chaque nuit." : ""),
-    });
-  }
 
   return (
     <div className="divide-y divide-rule border-y border-rule">
       {items.map((item) => (
         <details key={item.q} className="group">
-          <summary className="flex cursor-pointer items-center justify-between gap-6 py-5 text-left font-semibold hover:text-note">
+          <summary className="flex cursor-pointer items-center justify-between gap-6 py-5 text-left font-semibold hover:text-foil">
             <span className="text-lg">{item.q}</span>
             <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0 text-ink-2 transition-transform group-open:rotate-45" aria-hidden="true">
               <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />

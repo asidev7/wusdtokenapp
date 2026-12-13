@@ -16,7 +16,7 @@ import {Timeline} from "./components/Timeline";
 import {Toasts} from "./components/Toasts";
 import {usePresale} from "./hooks/usePresale";
 import {useWallet} from "./hooks/useWallet";
-import {chain, isDemoChain, isLocalChain, networkLabel} from "./lib/config";
+import {isLocalChain} from "./lib/config";
 
 const REPO = "https://github.com/asidev7/wusdtokenapp";
 
@@ -28,11 +28,11 @@ export default function App() {
   const isOwner = !!account && !!data && account.toLowerCase() === data.owner.toLowerCase();
 
   const tabs: {id: TabId; label: string}[] = [
-    {id: "tokens", label: "Mes jetons"},
-    {id: "referral", label: "Parrainage"},
-    {id: "activity", label: "Derniers achats"},
-    ...(isOwner ? [{id: "admin" as const, label: "Administration"}] : []),
-    ...(isLocalChain ? [{id: "dev" as const, label: "Outils de test"}] : []),
+    {id: "tokens", label: "My tokens"},
+    {id: "referral", label: "Referral"},
+    {id: "activity", label: "Recent purchases"},
+    ...(isOwner ? [{id: "admin" as const, label: "Admin"}] : []),
+    ...(isLocalChain ? [{id: "dev" as const, label: "Test tools"}] : []),
   ];
   const [tab, setTab] = useState<TabId>("tokens");
   useEffect(() => {
@@ -40,10 +40,10 @@ export default function App() {
   }, [tabs, tab]);
 
   useEffect(() => {
-    if (data) document.title = `Prévente ${data.token.name} (${data.token.symbol})`;
-  }, [data?.token.name, data?.token.symbol]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (data) document.title = `${data.token.name} presale`;
+  }, [data?.token.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const name = data?.token.name ?? "MonToken";
+  const name = data?.token.name ?? "USDV";
 
   return (
     <>
@@ -51,17 +51,9 @@ export default function App() {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-sheet focus:px-3 focus:py-2"
       >
-        Aller au contenu
+        Skip to content
       </a>
 
-      {isDemoChain && (
-        <p className="border-b border-rule/70 bg-note/15 text-sm text-ink">
-          <span className="mx-auto block max-w-page px-4 py-2 sm:px-6">
-            Démonstration sur un réseau de test : les USDT et {chain.nativeCurrency.symbol} utilisés n'ont aucune valeur,
-            et le réseau repart de zéro chaque nuit.
-          </span>
-        </p>
-      )}
       <Header />
 
       <main id="main" tabIndex={-1} className="focus:outline-none">
@@ -74,31 +66,31 @@ export default function App() {
             </p>
           )}
 
-          <Section id="projets" title="Projets" intro="La prévente en cours sur la plateforme, lue en direct sur la chaîne.">
+          <Section id="projects" title="Projects" intro="The presale currently live on the platform, read directly from the chain.">
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
               <ProjectCard />
-              <div id="acheter" className="scroll-mt-28 lg:sticky lg:top-24">
+              <div id="buy" className="scroll-mt-28 lg:sticky lg:top-24">
                 <BuyPanel />
               </div>
             </div>
 
             <div className="mt-16">
-              <SubTitle title="Paliers de prix" intro="Le prix monte à chaque palier vendu. Les premiers paliers ajoutent un bonus en jetons." />
+              <SubTitle title="Price tiers" intro="The price rises with each tier sold. Early tiers add bonus tokens to your purchase." />
               <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-7">
                 {data && <Staircase stages={data.stages} current={Number(data.sale.currentStage)} decimals={data.token.decimals} />}
               </div>
             </div>
 
             <div className="mt-16">
-              <SubTitle title="Calendrier" intro="De l'ouverture au déblocage complet. Les dates suivent l'heure de la chaîne." />
+              <SubTitle title="Schedule" intro="From the sale opening to full unlock. Dates follow chain time." />
               <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-7">
                 <Timeline />
               </div>
             </div>
           </Section>
 
-          <Section id="espace" title="Mon espace" intro="Vos jetons, leur déblocage, votre lien de parrainage et les derniers achats.">
-            <div role="tablist" aria-label="Mon espace" className="-mx-4 flex gap-1 overflow-x-auto border-b border-rule px-4 sm:mx-0 sm:px-0">
+          <Section id="dashboard" title="Dashboard" intro="Your tokens, their vesting, your referral link and the latest purchases.">
+            <div role="tablist" aria-label="Dashboard" className="-mx-4 flex gap-1 overflow-x-auto border-b border-rule px-4 sm:mx-0 sm:px-0">
               {tabs.map((t) => (
                 <button
                   key={t.id}
@@ -124,30 +116,30 @@ export default function App() {
             </div>
           </Section>
 
-          <Section id="ressources" title="Ressources" intro="Tout ce qu'il faut pour acheter, suivre et vérifier la prévente.">
-            <div id="comment-acheter" className="scroll-mt-28">
-              <SubTitle title="Comment acheter" />
+          <Section id="resources" title="Resources" intro="Everything you need to buy, track and verify the presale.">
+            <div id="how-to-buy" className="scroll-mt-28">
+              <SubTitle title="How to buy" />
               <HowToBuy />
             </div>
 
             <div className="mt-16 grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
-              <div id="questions" className="scroll-mt-28">
-                <SubTitle title="Questions fréquentes" />
+              <div id="faq" className="scroll-mt-28">
+                <SubTitle title="FAQ" />
                 <Faq />
               </div>
               <div className="space-y-12">
-                <div id="contrats" className="scroll-mt-28">
-                  <SubTitle title="Contrats" />
+                <div id="contracts" className="scroll-mt-28">
+                  <SubTitle title="Contracts" />
                   <Contracts />
                 </div>
                 <div>
                   <SubTitle title="Documents" />
                   <ul className="space-y-3">
-                    <ResourceLink href={REPO} title="Code source" text="Contrats, interface et déploiement, sur GitHub." />
+                    <ResourceLink href={REPO} title="Source code" text="Contracts, interface and deployment, on GitHub." />
                     <ResourceLink
                       href={`${REPO}/blob/main/contracts/AUDIT_NOTES.md`}
-                      title="Notes d'audit"
-                      text="Choix de conception et points à vérifier des contrats."
+                      title="Audit notes"
+                      text="Design decisions and points to review in the contracts."
                     />
                   </ul>
                 </div>
@@ -160,53 +152,44 @@ export default function App() {
       <footer className="mt-8 border-t border-rule bg-night">
         <div className="mx-auto grid max-w-page gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
-            <a href="#accueil" className="inline-flex items-center gap-2.5">
+            <a href="#home" className="inline-flex items-center gap-2.5">
               <Logo />
               <span className="font-display text-xl">{name}</span>
             </a>
             <p className="mt-4 max-w-[36ch] text-sm leading-relaxed text-ink-2">
-              Prévente du jeton {data?.token.symbol ?? "MTK"} : prix par paliers, paiement en USDT ou en ETH, déblocage
-              progressif après le lancement.
+              The {data?.token.symbol ?? "USDV"} presale: tiered pricing, payment in USDT or ETH, gradual unlock after
+              launch.
             </p>
-            {isLocalChain && (
-              <p className="mono-label mt-5 inline-flex items-center gap-2 rounded-lg border border-rule px-2.5 py-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-sun" aria-hidden="true" />
-                {networkLabel}, identifiant de chaîne {chain.id}
-              </p>
-            )}
           </div>
           <FooterColumn
-            title="Plateforme"
+            title="Platform"
             links={[
-              {href: "#accueil", label: "Accueil"},
-              {href: "#projets", label: "Projets"},
-              {href: "#acheter", label: "Acheter"},
-              {href: "#espace", label: "Mon espace"},
+              {href: "#home", label: "Home"},
+              {href: "#projects", label: "Projects"},
+              {href: "#buy", label: "Buy"},
+              {href: "#dashboard", label: "Dashboard"},
             ]}
           />
           <FooterColumn
-            title="Ressources"
+            title="Resources"
             links={[
-              {href: "#comment-acheter", label: "Comment acheter"},
-              {href: "#questions", label: "Questions fréquentes"},
-              {href: "#contrats", label: "Contrats"},
+              {href: "#how-to-buy", label: "How to buy"},
+              {href: "#faq", label: "FAQ"},
+              {href: "#contracts", label: "Contracts"},
             ]}
           />
           <FooterColumn
-            title="Développeurs"
+            title="Developers"
             links={[
-              {href: REPO, label: "Code source"},
-              {href: `${REPO}/blob/main/contracts/AUDIT_NOTES.md`, label: "Notes d'audit"},
+              {href: REPO, label: "Source code"},
+              {href: `${REPO}/blob/main/contracts/AUDIT_NOTES.md`, label: "Audit notes"},
             ]}
           />
         </div>
         <div className="border-t border-rule">
-          <div className="mx-auto flex max-w-page flex-col gap-3 px-4 py-6 text-sm text-ink-2 sm:px-6 lg:flex-row lg:justify-between lg:gap-10">
-            <p className="shrink-0">© {new Date().getFullYear()} {name}. Tous droits réservés.</p>
-            <p className="max-w-[80ch] lg:text-right">
-              Acheter des jetons comporte un risque de perte totale. Rien sur ce site n'est un conseil en investissement.
-            </p>
-          </div>
+          <p className="mx-auto max-w-page px-4 py-6 text-sm text-ink-2 sm:px-6">
+            © {new Date().getFullYear()} {name}. All rights reserved.
+          </p>
         </div>
       </footer>
       <Toasts />
@@ -248,7 +231,7 @@ function ResourceLink({href, title, text}: {href: string; title: string; text: s
       >
         <span className="block font-semibold">
           {title}
-          <span className="sr-only"> (s'ouvre dans un nouvel onglet)</span>
+          <span className="sr-only"> (opens in a new tab)</span>
         </span>
         <span className="mt-0.5 block text-sm text-ink-2">{text}</span>
       </a>

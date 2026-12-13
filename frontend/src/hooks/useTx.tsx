@@ -52,11 +52,11 @@ export function TxProvider({children}: {children: ReactNode}) {
   const send: TxState["send"] = useCallback(
     async (key, request, labels) => {
       if (!walletClient || !account) {
-        notify({tone: "error", title: "Connectez un wallet pour continuer."});
+        notify({tone: "error", title: "Connect a wallet to continue."});
         return false;
       }
       if (wrongNetwork) {
-        notify({tone: "error", title: `Passez sur le réseau ${chain.name} dans votre wallet.`});
+        notify({tone: "error", title: `Switch to the ${chain.name} network in your wallet.`});
         return false;
       }
       setBusy(key);
@@ -67,11 +67,11 @@ export function TxProvider({children}: {children: ReactNode}) {
           ...request,
           account,
         } as Parameters<typeof publicClient.simulateContract>[0]);
-        notify({tone: "info", title: labels.pending, detail: "Confirmez dans votre wallet."});
+        notify({tone: "info", title: labels.pending, detail: "Confirm in your wallet."});
         const hash = await walletClient.writeContract(simulated as Parameters<typeof walletClient.writeContract>[0]);
         const receipt = await publicClient.waitForTransactionReceipt({hash});
         dismiss(pendingId);
-        if (receipt.status !== "success") throw new Error("La transaction a échoué sur la chaîne.");
+        if (receipt.status !== "success") throw new Error("The transaction failed on-chain.");
         await refresh();
         notify({
           tone: "success",

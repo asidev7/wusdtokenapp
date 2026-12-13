@@ -82,25 +82,25 @@ export function BuyPanel() {
 
   // Première raison qui empêche l'achat, formulée pour l'acheteur.
   let blocker: string | undefined;
-  if (phase === "upcoming") blocker = "La prévente n'a pas encore commencé.";
-  else if (phase === "paused") blocker = "Les achats sont suspendus pour le moment.";
-  else if (phase === "ended" || phase === "soldout") blocker = "La prévente est terminée.";
-  else if (phase === "unconfigured") blocker = "La prévente n'est pas encore configurée.";
-  else if (currency === "native" && nativeDisabled) blocker = "Le paiement en ETH n'est pas activé.";
-  else if (currency === "native" && ethUsd === null) blocker = "Le cours de l'ETH est indisponible : payez en USDT.";
-  else if (input !== "" && amount === null) blocker = "Ce montant n'est pas valide.";
+  if (phase === "upcoming") blocker = "The presale has not started yet.";
+  else if (phase === "paused") blocker = "Purchases are paused for now.";
+  else if (phase === "ended" || phase === "soldout") blocker = "The presale has ended.";
+  else if (phase === "unconfigured") blocker = "The presale is not configured yet.";
+  else if (currency === "native" && nativeDisabled) blocker = "ETH payments are not enabled.";
+  else if (currency === "native" && ethUsd === null) blocker = "The ETH price is unavailable: pay with USDT.";
+  else if (input !== "" && amount === null) blocker = "This amount is not valid.";
   else if (amount !== null && amount > 0n) {
-    if (usd > 0n && usd < sale.minPurchaseUsd) blocker = `L'achat minimum est de ${fmtUsd(sale.minPurchaseUsd)}.`;
+    if (usd > 0n && usd < sale.minPurchaseUsd) blocker = `The minimum purchase is ${fmtUsd(sale.minPurchaseUsd)}.`;
     else if (usd > walletRoom)
       blocker =
         contributed > 0n
-          ? `Vous pouvez encore acheter pour ${fmtUsd(walletRoom)} (limite de ${fmtUsd(sale.maxPurchasePerWallet)} par wallet).`
-          : `La limite est de ${fmtUsd(sale.maxPurchasePerWallet)} par wallet.`;
+          ? `You can still buy up to ${fmtUsd(walletRoom)} (limit of ${fmtUsd(sale.maxPurchasePerWallet)} per wallet).`
+          : `The limit is ${fmtUsd(sale.maxPurchasePerWallet)} per wallet.`;
     else if (sale.totalRaisedUsd + usd > sale.hardCap)
-      blocker = `Il reste ${fmtUsd(sale.hardCap - sale.totalRaisedUsd)} avant l'objectif maximal de collecte.`;
-    else if (account && amount > balance) blocker = `Solde insuffisant : vous avez ${fmtAmount(balance, decimals)} ${unit}.`;
+      blocker = `Only ${fmtUsd(sale.hardCap - sale.totalRaisedUsd)} left before the hard cap.`;
+    else if (account && amount > balance) blocker = `Insufficient balance: you have ${fmtAmount(balance, decimals)} ${unit}.`;
     else if (quote && quote.unfilledUsd > 0n)
-      blocker = `Il ne reste pas assez de jetons : réduisez votre achat de ${fmtUsd(quote.unfilledUsd)}.`;
+      blocker = `Not enough tokens left: reduce your purchase by ${fmtUsd(quote.unfilledUsd)}.`;
     else if (quoteError) blocker = quoteError;
   }
 
@@ -124,14 +124,14 @@ export function BuyPanel() {
       const ok = await send(
         "approve",
         {address: addresses.usdt, abi: usdtAbi, functionName: "approve", args: [addresses.presale, 0n]},
-        {pending: "Remise à zéro de l'autorisation", success: "Autorisation remise à zéro"},
+        {pending: "Resetting the allowance", success: "Allowance reset"},
       );
       if (!ok) return;
     }
     await send(
       "approve",
       {address: addresses.usdt, abi: usdtAbi, functionName: "approve", args: [addresses.presale, amount]},
-      {pending: `Autorisation de ${fmtAmount(amount, decimals)} ${unit}`, success: `${unit} autorisés`},
+      {pending: `Approving ${fmtAmount(amount, decimals)} ${unit}`, success: `${unit} approved`},
     );
   };
 
@@ -140,7 +140,7 @@ export function BuyPanel() {
     const minOut = (quote.buyerTokens * BigInt(10_000 - slippageBps)) / 10_000n;
     const ref = candidate ?? zeroAddress;
     const tokens = `${fmtAmount(quote.buyerTokens, token.decimals)} ${token.symbol}`;
-    const labels = {pending: `Achat de ${tokens}`, success: `Achat confirmé : ${tokens} ajoutés à votre allocation`};
+    const labels = {pending: `Buying ${tokens}`, success: `Purchase confirmed: ${tokens} added to your allocation`};
     const ok =
       currency === "usdt"
         ? await send(
@@ -172,16 +172,16 @@ export function BuyPanel() {
     >
       <div className="flex items-start justify-between gap-3">
         <h2 id="buy-heading" className="semiwide text-xl font-bold">
-          Acheter des {token.symbol}
+          Buy {token.symbol}
         </h2>
         {currentStage && (
           <span className="num shrink-0 rounded-full bg-foil/10 px-2.5 py-1 text-sm font-semibold text-foil">
-            {fmtPrice(currentStage.price)} le {token.symbol}
+            {fmtPrice(currentStage.price)} per {token.symbol}
           </span>
         )}
       </div>
 
-      <div className="mt-5" role="radiogroup" aria-label="Moyen de paiement">
+      <div className="mt-5" role="radiogroup" aria-label="Payment method">
         <div className="grid grid-cols-2 gap-1 rounded-lg bg-paper p-1">
           {(["usdt", "native"] as const).map((c) => (
             <button
@@ -196,7 +196,7 @@ export function BuyPanel() {
                 currency === c ? "bg-sheet text-ink shadow-sm ring-1 ring-rule" : "text-ink-2 hover:text-ink"
               }`}
             >
-              {c === "usdt" ? `Payer en ${data.usdt.symbol}` : `Payer en ${chain.nativeCurrency.symbol}`}
+              {c === "usdt" ? `Pay with ${data.usdt.symbol}` : `Pay with ${chain.nativeCurrency.symbol}`}
             </button>
           ))}
         </div>
@@ -205,11 +205,11 @@ export function BuyPanel() {
       <div className="mt-5">
         <div className="mb-1.5 flex items-baseline justify-between gap-2">
           <label htmlFor="amount" className="text-sm font-medium text-ink-2">
-            Montant
+            Amount
           </label>
           {account && (
             <span className="num text-sm text-ink-2">
-              Solde : {fmtAmount(balance, decimals, {digits: 4})} {unit}
+              Balance: {fmtAmount(balance, decimals, {digits: 4})} {unit}
             </span>
           )}
         </div>
@@ -232,40 +232,40 @@ export function BuyPanel() {
           )}
         </div>
         <p id="amount-help" className="num mt-1.5 text-sm text-ink-2">
-          Minimum {fmtUsd(sale.minPurchaseUsd)}, maximum {fmtUsd(sale.maxPurchasePerWallet)} par wallet.
-          {currency === "native" && ethUsd !== null && ethUsd > 0n && <span className="block">1 {unit} vaut environ {fmtUsd(ethUsd)}.</span>}
+          Minimum {fmtUsd(sale.minPurchaseUsd)}, maximum {fmtUsd(sale.maxPurchasePerWallet)} per wallet.
+          {currency === "native" && ethUsd !== null && ethUsd > 0n && <span className="block">1 {unit} is worth about {fmtUsd(ethUsd)}.</span>}
         </p>
       </div>
 
       <div className="mt-6 border-t border-rule pt-5" aria-live="polite">
-        <p className="text-sm text-ink-2">Vous recevez</p>
+        <p className="text-sm text-ink-2">You receive</p>
         <p className="num mt-1 text-3xl font-extrabold">
           {quote && quote.buyerTokens > 0n ? fmtAmount(quote.buyerTokens, token.decimals) : "0"}{" "}
           <span className="text-lg font-bold text-ink-2">{token.symbol}</span>
         </p>
         {quote && quote.buyerTokens > 0n && (
           <dl className="num mt-3 space-y-1 text-sm">
-            <Row label="Jetons achetés" value={fmtAmount(quote.baseTokens, token.decimals)} />
+            <Row label="Tokens bought" value={fmtAmount(quote.baseTokens, token.decimals)} />
             {quote.stageBonusTokens > 0n && (
               <Row
-                label={`Bonus de palier (${fmtBps(stages[Number(quote.startStage)]?.bonusBps ?? 0)})`}
+                label={`Tier bonus (${fmtBps(stages[Number(quote.startStage)]?.bonusBps ?? 0)})`}
                 value={`+${fmtAmount(quote.stageBonusTokens, token.decimals)}`}
               />
             )}
             {quote.referralBonusTokens > 0n && (
               <Row
-                label={`Bonus de parrainage (${fmtBps(sale.refereeBonusBps)})`}
+                label={`Referral bonus (${fmtBps(sale.refereeBonusBps)})`}
                 value={`+${fmtAmount(quote.referralBonusTokens, token.decimals)}`}
               />
             )}
             <Row
-              label="Prix moyen"
+              label="Average price"
               value={fmtPrice((quote.usdAmount * 10n ** BigInt(token.decimals)) / quote.buyerTokens)}
             />
             {quote.endStage > quote.startStage && (
               <p className="pt-1 text-foil">
-                Votre achat termine le palier {Number(quote.startStage) + 1} : une partie est servie au prix du palier
-                suivant.
+                Your purchase completes tier {Number(quote.startStage) + 1}: part of it is filled at the next tier's
+                price.
               </p>
             )}
           </dl>
@@ -276,19 +276,19 @@ export function BuyPanel() {
         <div className="mt-4 rounded-md bg-paper px-3 py-2 text-sm">
           {referrerApplied ? (
             <p>
-              Parrain : <span className="num font-semibold">{shortAddress(quote!.referrer)}</span>, bonus de{" "}
-              {fmtBps(sale.refereeBonusBps)} inclus.
+              Referrer: <span className="num font-semibold">{shortAddress(quote!.referrer)}</span>,{" "}
+              {fmtBps(sale.refereeBonusBps)} bonus included.
             </p>
           ) : referrerRejected ? (
             <p className="text-ink-2">
-              Le lien de parrainage de {shortAddress(candidate)} ne s'applique pas : le parrain doit avoir déjà acheté,
-              et seul votre premier achat peut être parrainé.
+              The referral link from {shortAddress(candidate)} does not apply: the referrer must have bought already,
+              and only your first purchase can be referred.
             </p>
           ) : (
-            <p className="text-ink-2">Lien de parrainage de {shortAddress(candidate)}.</p>
+            <p className="text-ink-2">Referral link from {shortAddress(candidate)}.</p>
           )}
           <button className="mt-1 text-sm font-semibold text-note underline-offset-2 hover:underline" onClick={clearReferrer}>
-            Retirer le parrain
+            Remove referrer
           </button>
         </div>
       )}
@@ -302,30 +302,30 @@ export function BuyPanel() {
       <div className="mt-5">
         {!account ? (
           <button className="btn-primary w-full py-3" onClick={openConnectDialog}>
-            Connecter un wallet
+            Connect wallet
           </button>
         ) : wrongNetwork ? (
           <button className="btn-danger w-full py-3" onClick={() => void switchNetwork()}>
-            Passer sur {chain.name}
+            Switch network
           </button>
         ) : needsApproval && !blocker ? (
           <button className="btn-primary w-full py-3" disabled={busy !== undefined} onClick={() => void approve()}>
-            {busy === "approve" ? "Autorisation en cours…" : `Autoriser ${fmtAmount(amount!, decimals)} ${unit}`}
+            {busy === "approve" ? "Approving…" : `Approve ${fmtAmount(amount!, decimals)} ${unit}`}
           </button>
         ) : (
           <button className="btn-primary w-full py-3" disabled={!ready || busy !== undefined} onClick={() => void buy()}>
-            {busy === "buy" ? "Achat en cours…" : "Acheter"}
+            {busy === "buy" ? "Buying…" : `Buy ${token.symbol}`}
           </button>
         )}
         {needsApproval && !blocker && (
           <p className="mt-2 text-sm text-ink-2">
-            Étape 1 sur 2 : autorisez la prévente à prélever ce montant, puis confirmez l'achat.
+            Step 1 of 2: allow the presale to collect this amount, then confirm the purchase.
           </p>
         )}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink-2">
-        <span id="slippage-label">Tolérance de prix</span>
+        <span id="slippage-label">Price tolerance</span>
         <div className="flex gap-1" role="radiogroup" aria-labelledby="slippage-label">
           {SLIPPAGE_OPTIONS.map((bps) => (
             <button
@@ -341,7 +341,7 @@ export function BuyPanel() {
         </div>
       </div>
       <p className="mt-1 text-xs text-ink-2">
-        L'achat est annulé si vous deviez recevoir moins que prévu (changement de palier ou du cours de l'ETH).
+        The purchase is cancelled if you would receive less than quoted (new tier or ETH price change).
       </p>
     </aside>
   );

@@ -10,12 +10,12 @@ contract TokenTest is Test {
     address internal holder = makeAddr("holder");
 
     function setUp() public {
-        token = new Token("MonToken", "MTK", 1_000_000_000 ether, holder);
+        token = new Token("USDV", "USDV", 1_000_000_000 ether, holder);
     }
 
     function test_Metadata() public view {
-        assertEq(token.name(), "MonToken");
-        assertEq(token.symbol(), "MTK");
+        assertEq(token.name(), "USDV");
+        assertEq(token.symbol(), "USDV");
         assertEq(token.decimals(), 18);
     }
 

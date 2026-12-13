@@ -16,24 +16,24 @@ export function Timeline() {
   const vesting = Number(sale.vestingDuration);
 
   if (start === 0) {
-    return <p className="text-ink-2">Le calendrier sera publié quand les dates de la prévente seront fixées.</p>;
+    return <p className="text-ink-2">The schedule will be published once the presale dates are set.</p>;
   }
 
-  const tge = `${fmtBps(sale.tgeUnlockBps)} de vos jetons deviennent réclamables.`;
+  const tge = `${fmtBps(sale.tgeUnlockBps)} of your tokens become claimable.`;
   const items: Milestone[] = [
-    {at: start, title: "Ouverture", detail: stages[0] ? `Premier palier à ${fmtPrice(stages[0].price)}.` : "Début des achats."},
+    {at: start, title: "Sale opens", detail: stages[0] ? `First tier at ${fmtPrice(stages[0].price)}.` : "Purchases begin."},
   ];
   if (claim > 0 && claim === end) {
-    items.push({at: end, title: "Fin de la prévente et lancement", detail: tge});
+    items.push({at: end, title: "Sale ends and token launches", detail: tge});
   } else {
-    items.push({at: end, title: "Fin de la prévente", detail: "Plus aucun achat n'est possible."});
-    if (claim > 0) items.push({at: claim, title: "Lancement du jeton", detail: tge});
+    items.push({at: end, title: "Sale ends", detail: "No more purchases are possible."});
+    if (claim > 0) items.push({at: claim, title: "Token launch", detail: tge});
   }
   if (claim > 0 && cliff > 0) {
-    items.push({at: claim + cliff, title: "Fin de la pause", detail: `Le reste se débloque chaque seconde pendant ${fmtDuration(vesting)}.`});
+    items.push({at: claim + cliff, title: "Cliff ends", detail: `The rest unlocks every second over ${fmtDuration(vesting)}.`});
   }
   if (claim > 0) {
-    items.push({at: claim + cliff + vesting, title: "Tout est débloqué", detail: "Vous pouvez réclamer la totalité de vos jetons."});
+    items.push({at: claim + cliff + vesting, title: "Fully unlocked", detail: "You can claim all of your tokens."});
   }
 
   const nextIndex = items.findIndex((m) => m.at > now);
@@ -59,7 +59,7 @@ export function Timeline() {
               aria-hidden="true"
             />
             <p className={`mono-label ${state === "next" ? "text-foil" : ""}`}>
-              {state === "past" ? "Passé" : state === "next" ? "Prochaine étape" : "À venir"}
+              {state === "past" ? "Done" : state === "next" ? "Next up" : "Upcoming"}
             </p>
             <h3 className="mt-1 font-display text-xl leading-snug">{m.title}</h3>
             <p className="num mt-1 font-medium" title={fmtDate(m.at)}>

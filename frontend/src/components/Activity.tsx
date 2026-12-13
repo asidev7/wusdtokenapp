@@ -65,25 +65,25 @@ export function Activity() {
   }, [blockNumber]);
 
   if (!data) return null;
-  if (rows === undefined) return <p className="text-ink-2">Chargement des achats…</p>;
+  if (rows === undefined) return <p className="text-ink-2">Loading purchases…</p>;
 
   const visible = mine && account ? rows.filter((r) => r.buyer.toLowerCase() === account.toLowerCase()) : rows;
 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-ink-2">Les 50 derniers achats, lus directement sur la chaîne.</p>
+        <p className="text-ink-2">The last 50 purchases, read directly from the chain.</p>
         {account && (
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium">
             <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} className="h-4 w-4 accent-[rgb(var(--note))]" />
-            Mes achats uniquement
+            My purchases only
           </label>
         )}
       </div>
 
       {visible.length === 0 ? (
         <Empty>
-          <p>{mine ? "Vous n'avez encore rien acheté." : "Aucun achat pour le moment. Le premier pourrait être le vôtre."}</p>
+          <p>{mine ? "You haven't bought anything yet." : "No purchases yet. The first one could be yours."}</p>
         </Empty>
       ) : (
         <div className="overflow-x-auto">
@@ -91,11 +91,11 @@ export function Activity() {
             <thead>
               <tr className="border-b-2 border-ink text-ink-2">
                 <th scope="col" className="py-2 pr-4 font-medium">Date</th>
-                <th scope="col" className="py-2 pr-4 font-medium">Acheteur</th>
-                <th scope="col" className="py-2 pr-4 font-medium">Paiement</th>
-                <th scope="col" className="py-2 pr-4 text-right font-medium">Valeur</th>
-                <th scope="col" className="py-2 pr-4 text-right font-medium">{data.token.symbol} reçus</th>
-                <th scope="col" className="py-2 text-right font-medium">Palier</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Buyer</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Payment</th>
+                <th scope="col" className="py-2 pr-4 text-right font-medium">Value</th>
+                <th scope="col" className="py-2 pr-4 text-right font-medium">{data.token.symbol} received</th>
+                <th scope="col" className="py-2 text-right font-medium">Tier</th>
               </tr>
             </thead>
             <tbody>
@@ -107,7 +107,7 @@ export function Activity() {
                     <td className="py-2.5 pr-4 text-ink-2">{fmtDate(r.timestamp)}</td>
                     <td className="py-2.5 pr-4">
                       {shortAddress(r.buyer)}
-                      {isMe && <span className="ml-2 rounded bg-foil/15 px-1.5 py-0.5 text-xs font-semibold text-foil">vous</span>}
+                      {isMe && <span className="ml-2 rounded bg-foil/15 px-1.5 py-0.5 text-xs font-semibold text-foil">you</span>}
                     </td>
                     <td className="py-2.5 pr-4">
                       {native

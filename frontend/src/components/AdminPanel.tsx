@@ -31,91 +31,91 @@ export function AdminPanel() {
   return (
     <div className="space-y-10">
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-        <Fact label="Mode des fonds" value={escrow ? "Séquestre" : "Direct"} />
-        <Fact label="Trésorerie" value={shortAddress(sale.treasury)} />
-        <Fact label="Jetons sur le contrat" value={fmtAmount(sale.tokenBalance, token.decimals, {compact: true})} />
-        <Fact label="Jetons dus aux acheteurs" value={fmtAmount(reserved, token.decimals, {compact: true})} />
+        <Fact label="Funds mode" value={escrow ? "Escrow" : "Direct"} />
+        <Fact label="Treasury" value={shortAddress(sale.treasury)} />
+        <Fact label="Tokens on the contract" value={fmtAmount(sale.tokenBalance, token.decimals, {compact: true})} />
+        <Fact label="Tokens owed to buyers" value={fmtAmount(reserved, token.decimals, {compact: true})} />
       </dl>
       {deficit > 0n && (
         <p className="rounded-md border border-danger/40 px-4 py-3 text-danger" role="alert">
-          Il manque {fmtAmount(deficit, token.decimals)} {token.symbol} sur le contrat pour honorer toutes les
-          réclamations. Déposez-les avant le lancement.
+          The contract is {fmtAmount(deficit, token.decimals)} {token.symbol} short of covering every claim. Deposit
+          them before launch.
         </p>
       )}
 
-      <Group title="Achats" hint="La pause bloque uniquement les achats : réclamations et remboursements restent possibles.">
+      <Group title="Purchases" hint="Pausing only blocks purchases: claims and refunds stay available.">
         <div className="flex flex-wrap gap-2">
           {sale.paused ? (
             <button
               className="btn-primary"
               disabled={disabled}
-              onClick={() => void send("unpause", {...presale, functionName: "unpause"}, {pending: "Reprise des achats", success: "Achats repris"})}
+              onClick={() => void send("unpause", {...presale, functionName: "unpause"}, {pending: "Resuming purchases", success: "Purchases resumed"})}
             >
-              Reprendre les achats
+              Resume purchases
             </button>
           ) : (
             <button
               className="btn-danger"
               disabled={disabled}
-              onClick={() => void send("pause", {...presale, functionName: "pause"}, {pending: "Mise en pause", success: "Achats mis en pause"})}
+              onClick={() => void send("pause", {...presale, functionName: "pause"}, {pending: "Pausing", success: "Purchases paused"})}
             >
-              Mettre les achats en pause
+              Pause purchases
             </button>
           )}
           <button
             className="btn-quiet"
             disabled={disabled || sale.ended}
             onClick={() => {
-              if (!window.confirm(`Clore le palier ${Number(sale.currentStage) + 1} ? Les jetons restants de ce palier ne seront plus vendus.`)) return;
-              void send("advance", {...presale, functionName: "advanceStage"}, {pending: "Passage au palier suivant", success: "Palier suivant ouvert"});
+              if (!window.confirm(`Close tier ${Number(sale.currentStage) + 1}? Its remaining tokens will no longer be sold.`)) return;
+              void send("advance", {...presale, functionName: "advanceStage"}, {pending: "Moving to the next tier", success: "Next tier open"});
             }}
           >
-            Clore le palier {Number(sale.currentStage) + 1}
+            Close tier {Number(sale.currentStage) + 1}
           </button>
         </div>
       </Group>
 
-      <Group title="Calendrier" hint={`Ouverture le ${fmtDate(Number(sale.startTime))}. Après l'ouverture, seule la date de fin peut changer, et elle ne peut pas dépasser la date de réclamation.`}>
+      <Group title="Schedule" hint={`Opens on ${fmtDate(Number(sale.startTime))}. After opening, only the end date can change, and it cannot go past the claim date.`}>
         <div className="grid gap-6 sm:grid-cols-2">
           <DateForm
             id="end"
-            label="Fin de la prévente"
+            label="Sale end"
             current={Number(sale.endTime)}
             value={endInput}
             onChange={setEndInput}
             disabled={disabled || phase === "ended" || phase === "soldout"}
             onSubmit={(ts) =>
-              send("end", {...presale, functionName: "setSaleTimes", args: [sale.startTime, BigInt(ts)]}, {pending: "Nouvelle date de fin", success: "Date de fin modifiée"})
+              send("end", {...presale, functionName: "setSaleTimes", args: [sale.startTime, BigInt(ts)]}, {pending: "Setting a new end date", success: "End date updated"})
             }
           />
           <DateForm
             id="claim"
-            label="Ouverture des réclamations"
+            label="Claim start"
             current={Number(sale.claimStartTime)}
             value={claimInput}
             onChange={setClaimInput}
             disabled={disabled || (sale.claimStartTime > 0n && now >= Number(sale.claimStartTime))}
             onSubmit={(ts) =>
-              send("claim-date", {...presale, functionName: "setClaimStartTime", args: [BigInt(ts)]}, {pending: "Nouvelle date de réclamation", success: "Date de réclamation modifiée"})
+              send("claim-date", {...presale, functionName: "setClaimStartTime", args: [BigInt(ts)]}, {pending: "Setting a new claim date", success: "Claim date updated"})
             }
           />
         </div>
       </Group>
 
-      <Group title="Limites" hint="Montants en dollars. L'objectif minimal est figé depuis l'ouverture.">
+      <Group title="Limits" hint="Amounts in dollars. The soft cap is locked since opening.">
         <form
           className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
           onSubmit={(e) => {
             e.preventDefault();
             const min = parseInput(minInput, 18) ?? sale.minPurchaseUsd;
             const max = parseInput(maxInput, 18) ?? sale.maxPurchasePerWallet;
-            void send("limits", {...presale, functionName: "setPurchaseLimits", args: [min, max]}, {pending: "Nouvelles limites d'achat", success: "Limites d'achat modifiées"});
+            void send("limits", {...presale, functionName: "setPurchaseLimits", args: [min, max]}, {pending: "Setting new purchase limits", success: "Purchase limits updated"});
           }}
         >
-          <Field id="min" label={`Achat minimum (actuel : ${fmtUsd(sale.minPurchaseUsd)})`} value={minInput} onChange={setMinInput} />
-          <Field id="max" label={`Maximum par wallet (actuel : ${fmtUsd(sale.maxPurchasePerWallet)})`} value={maxInput} onChange={setMaxInput} />
+          <Field id="min" label={`Minimum purchase (current: ${fmtUsd(sale.minPurchaseUsd)})`} value={minInput} onChange={setMinInput} />
+          <Field id="max" label={`Maximum per wallet (current: ${fmtUsd(sale.maxPurchasePerWallet)})`} value={maxInput} onChange={setMaxInput} />
           <button className="btn-quiet" disabled={disabled || (!minInput && !maxInput)}>
-            Enregistrer
+            Save
           </button>
         </form>
         <form
@@ -124,24 +124,24 @@ export function AdminPanel() {
             e.preventDefault();
             const hard = parseInput(hardInput, 18);
             if (hard === null) return;
-            void send("caps", {...presale, functionName: "setCaps", args: [sale.softCap, hard]}, {pending: "Nouvel objectif maximal", success: "Objectif maximal modifié"});
+            void send("caps", {...presale, functionName: "setCaps", args: [sale.softCap, hard]}, {pending: "Setting a new hard cap", success: "Hard cap updated"});
           }}
         >
-          <Field id="hard" label={`Objectif maximal (actuel : ${fmtUsd(sale.hardCap)})`} value={hardInput} onChange={setHardInput} />
-          <p className="text-sm text-ink-2 sm:pb-3">Objectif minimal : {fmtUsd(sale.softCap)}</p>
+          <Field id="hard" label={`Hard cap (current: ${fmtUsd(sale.hardCap)})`} value={hardInput} onChange={setHardInput} />
+          <p className="text-sm text-ink-2 sm:pb-3">Soft cap: {fmtUsd(sale.softCap)}</p>
           <button className="btn-quiet" disabled={disabled || !hardInput}>
-            Enregistrer
+            Save
           </button>
         </form>
       </Group>
 
       {escrow && (
         <Group
-          title="Fonds en séquestre"
+          title="Escrowed funds"
           hint={
             sale.totalRaisedUsd >= sale.softCap
-              ? "Objectif minimal atteint : les fonds peuvent partir vers la trésorerie."
-              : `Retrait possible une fois ${fmtUsd(sale.softCap)} collectés. En dessous, à la fin, les acheteurs sont remboursés.`
+              ? "Soft cap reached: funds can be sent to the treasury."
+              : `Withdrawal possible once ${fmtUsd(sale.softCap)} is raised. Below that, buyers are refunded at the end.`
           }
         >
           <div className="flex flex-wrap gap-2">
@@ -149,33 +149,33 @@ export function AdminPanel() {
               className="btn-quiet"
               disabled={disabled || data.escrowUsdt === 0n || sale.totalRaisedUsd < sale.softCap}
               onClick={() =>
-                void send("withdraw-usdt", {...presale, functionName: "withdrawRaisedFunds", args: [addresses.usdt]}, {pending: "Retrait des USDT", success: "USDT envoyés à la trésorerie"})
+                void send("withdraw-usdt", {...presale, functionName: "withdrawRaisedFunds", args: [addresses.usdt]}, {pending: "Withdrawing USDT", success: "USDT sent to the treasury"})
               }
             >
-              Envoyer {fmtAmount(data.escrowUsdt, usdt.decimals)} {usdt.symbol} à la trésorerie
+              Send {fmtAmount(data.escrowUsdt, usdt.decimals)} {usdt.symbol} to the treasury
             </button>
             <button
               className="btn-quiet"
               disabled={disabled || data.escrowNative === 0n || sale.totalRaisedUsd < sale.softCap}
               onClick={() =>
-                void send("withdraw-native", {...presale, functionName: "withdrawRaisedFunds", args: [NATIVE]}, {pending: "Retrait des ETH", success: "ETH envoyés à la trésorerie"})
+                void send("withdraw-native", {...presale, functionName: "withdrawRaisedFunds", args: [NATIVE]}, {pending: "Withdrawing ETH", success: "ETH sent to the treasury"})
               }
             >
-              Envoyer {fmtAmount(data.escrowNative, 18, {digits: 4})} {chain.nativeCurrency.symbol} à la trésorerie
+              Send {fmtAmount(data.escrowNative, 18, {digits: 4})} {chain.nativeCurrency.symbol} to the treasury
             </button>
           </div>
         </Group>
       )}
 
-      <Group title="Jetons invendus" hint="Disponible après la fin de la prévente. Les jetons dus aux acheteurs restent toujours sur le contrat.">
+      <Group title="Unsold tokens" hint="Available after the presale ends. Tokens owed to buyers always stay on the contract.">
         <button
           className="btn-quiet"
           disabled={disabled || !sale.ended || unsold === 0n}
           onClick={() =>
-            void send("unsold", {...presale, functionName: "withdrawUnsoldTokens", args: [account]}, {pending: "Retrait des jetons invendus", success: "Jetons invendus retirés"})
+            void send("unsold", {...presale, functionName: "withdrawUnsoldTokens", args: [account]}, {pending: "Withdrawing unsold tokens", success: "Unsold tokens withdrawn"})
           }
         >
-          Retirer {fmtAmount(unsold, token.decimals, {compact: true})} {token.symbol} vers mon wallet
+          Withdraw {fmtAmount(unsold, token.decimals, {compact: true})} {token.symbol} to my wallet
         </button>
       </Group>
     </div>
@@ -207,7 +207,7 @@ function Field({id, label, value, onChange}: {id: string; label: string; value: 
       <label htmlFor={id} className="label">
         {label}
       </label>
-      <input id={id} inputMode="decimal" className="field num" placeholder="Nouveau montant en $" value={value} onChange={(e) => onChange(e.target.value)} />
+      <input id={id} inputMode="decimal" className="field num" placeholder="New amount in $" value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 }
@@ -231,7 +231,7 @@ function DateForm(props: {
       }}
     >
       <label htmlFor={id} className="label">
-        {label} (actuelle : {current ? fmtDate(current) : "non fixée"})
+        {label} (current: {current ? fmtDate(current) : "not set"})
       </label>
       <div className="flex gap-2">
         <input
@@ -243,7 +243,7 @@ function DateForm(props: {
           disabled={disabled}
         />
         <button className="btn-quiet shrink-0" disabled={disabled || !value}>
-          Enregistrer
+          Save
         </button>
       </div>
     </form>

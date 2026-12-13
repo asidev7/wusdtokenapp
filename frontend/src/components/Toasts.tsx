@@ -21,7 +21,7 @@ export function Toasts() {
             {t.detail && <p className="text-sm text-ink-2">{t.detail}</p>}
             {t.hash && <p className="num truncate text-xs text-ink-2">Transaction {t.hash}</p>}
           </div>
-          <button className="-m-1 rounded p-1 text-ink-2 hover:text-ink" onClick={() => dismiss(t.id)} aria-label="Fermer la notification">
+          <button className="-m-1 rounded p-1 text-ink-2 hover:text-ink" onClick={() => dismiss(t.id)} aria-label="Dismiss notification">
             <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
               <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>

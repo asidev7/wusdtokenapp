@@ -1,15 +1,14 @@
 import {salePhase, usePresale, type Phase} from "../hooks/usePresale";
-import {isLocalChain, networkLabel} from "../lib/config";
 import {fmtAmount, fmtBps, fmtDate, fmtDuration, fmtPrice, fmtUsd} from "../lib/format";
 import {Logo} from "./Header";
 
 const BADGE: Record<Phase, {label: string; tone: string}> = {
-  live: {label: "En cours", tone: "border-signal-live/40 text-signal-live"},
-  upcoming: {label: "À venir", tone: "border-sun/40 text-sun"},
-  paused: {label: "En pause", tone: "border-signal-alert/40 text-signal-alert"},
-  ended: {label: "Terminée", tone: "border-rule text-ink-2"},
-  soldout: {label: "Épuisée", tone: "border-rule text-ink-2"},
-  unconfigured: {label: "En préparation", tone: "border-rule text-ink-2"},
+  live: {label: "Live", tone: "border-signal-live/40 text-signal-live"},
+  upcoming: {label: "Upcoming", tone: "border-sun/40 text-sun"},
+  paused: {label: "Paused", tone: "border-signal-alert/40 text-signal-alert"},
+  ended: {label: "Ended", tone: "border-rule text-ink-2"},
+  soldout: {label: "Sold out", tone: "border-rule text-ink-2"},
+  unconfigured: {label: "In preparation", tone: "border-rule text-ink-2"},
 };
 
 /** Fiche de la prévente : identité du projet, chiffres clés, échéance et collecte. */
@@ -34,28 +33,25 @@ export function ProjectCard() {
             <h3 id="project-title" className="font-display text-2xl leading-tight">
               {token.name}
             </h3>
-            <p className="mono-label mt-1">
-              {token.symbol}
-              {isLocalChain && `, ${networkLabel.toLowerCase()}`}
-            </p>
+            <p className="mono-label mt-1">{token.symbol}, ERC-20</p>
           </div>
         </div>
         <span className={`mono-label rounded-full border px-3 py-1 ${BADGE[phase].tone}`}>{BADGE[phase].label}</span>
       </div>
 
       <p className="mt-5 max-w-[62ch] leading-relaxed text-ink-2">
-        {fmtAmount(offered, token.decimals, {compact: true})} {token.symbol} proposés en {stages.length} paliers de prix,
-        payables en USDT ou en ETH. {fmtBps(sale.tgeUnlockBps)} des jetons sont réclamables au lancement, le reste se
-        débloque ensuite sur {fmtDuration(sale.cliffDuration + sale.vestingDuration)}.
+        {fmtAmount(offered, token.decimals, {compact: true})} {token.symbol} offered across {stages.length} price tiers,
+        payable in USDT or ETH. {fmtBps(sale.tgeUnlockBps)} of tokens can be claimed at launch; the rest unlocks over
+        the following {fmtDuration(sale.cliffDuration + sale.vestingDuration)}.
       </p>
 
       <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-rule bg-rule sm:grid-cols-3">
-        <Fact label="Prix actuel" value={stage ? fmtPrice(stage.price) : "Épuisé"} accent />
-        <Fact label="Palier" value={stage ? `${current + 1} sur ${stages.length}` : "Tous vendus"} />
-        <Fact label="Palier suivant" value={next ? fmtPrice(next.price) : "Dernier"} />
-        <Fact label="Bonus du palier" value={stage && stage.bonusBps > 0 ? `+${fmtBps(stage.bonusBps)}` : "Aucun"} />
-        <Fact label="Restant à ce prix" value={fmtAmount(leftInStage, token.decimals, {compact: true})} />
-        <Fact label="Par wallet" value={`${fmtUsd(sale.minPurchaseUsd, {compact: true})} à ${fmtUsd(sale.maxPurchasePerWallet, {compact: true})}`} />
+        <Fact label="Current price" value={stage ? fmtPrice(stage.price) : "Sold out"} accent />
+        <Fact label="Tier" value={stage ? `${current + 1} of ${stages.length}` : "All sold"} />
+        <Fact label="Next tier" value={next ? fmtPrice(next.price) : "Last tier"} />
+        <Fact label="Tier bonus" value={stage && stage.bonusBps > 0 ? `+${fmtBps(stage.bonusBps)}` : "None"} />
+        <Fact label="Left at this price" value={fmtAmount(leftInStage, token.decimals, {compact: true})} />
+        <Fact label="Per wallet" value={`${fmtUsd(sale.minPurchaseUsd, {compact: true})} to ${fmtUsd(sale.maxPurchasePerWallet, {compact: true})}`} />
       </dl>
 
       <Countdown
@@ -86,30 +82,30 @@ function Countdown(props: {phase: Phase; start: number; end: number; claim: numb
   let title: string;
   let target = 0;
   if (refunds) {
-    title = "Prévente terminée sans atteindre l'objectif minimal : les remboursements sont ouverts.";
+    title = "The presale ended below the soft cap: refunds are open.";
   } else if (phase === "upcoming") {
-    title = "La prévente ouvre dans";
+    title = "The presale opens in";
     target = start;
   } else if (phase === "live") {
-    title = "La prévente se termine dans";
+    title = "The presale ends in";
     target = end;
   } else if (phase === "paused") {
-    title = "Les achats sont suspendus temporairement par l'équipe.";
+    title = "Purchases are temporarily paused by the team.";
   } else if (phase === "unconfigured") {
-    title = "La prévente n'est pas encore configurée.";
+    title = "The presale is not configured yet.";
   } else if (claim > now) {
-    title = "Réclamation des jetons dans";
+    title = "Token claiming opens in";
     target = claim;
   } else {
-    title = "La réclamation des jetons est ouverte.";
+    title = "Token claiming is open.";
   }
 
   const left = Math.max(0, target - now);
   const units = [
-    {value: Math.floor(left / 86_400), label: "jours"},
-    {value: Math.floor((left % 86_400) / 3600), label: "heures"},
+    {value: Math.floor(left / 86_400), label: "days"},
+    {value: Math.floor((left % 86_400) / 3600), label: "hours"},
     {value: Math.floor((left % 3600) / 60), label: "minutes"},
-    {value: left % 60, label: "secondes"},
+    {value: left % 60, label: "seconds"},
   ];
 
   return (
@@ -125,7 +121,7 @@ function Countdown(props: {phase: Phase; start: number; end: number; claim: numb
               </div>
             ))}
           </div>
-          <p className="mono-label mt-2.5">Échéance : {fmtDate(target)}</p>
+          <p className="mono-label mt-2.5">Deadline: {fmtDate(target)}</p>
         </>
       )}
     </div>
@@ -141,16 +137,16 @@ function RaiseGauge({raised, soft, hard, escrow}: {raised: bigint; soft: bigint;
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p>
           <span className="wide text-2xl">{fmtUsd(raised)}</span>
-          <span className="text-ink-2"> collectés sur {fmtUsd(hard, {compact: true})}</span>
+          <span className="text-ink-2"> raised of {fmtUsd(hard, {compact: true})}</span>
         </p>
         <p className="mono-label">
-          {reachedSoft ? "Objectif minimal atteint" : `Objectif minimal : ${fmtUsd(soft, {compact: true})}`}
+          {reachedSoft ? "Soft cap reached" : `Soft cap: ${fmtUsd(soft, {compact: true})}`}
         </p>
       </div>
       <div
         className="relative mt-3 h-2.5 rounded-full bg-raised"
         role="progressbar"
-        aria-label="Montant collecté"
+        aria-label="Amount raised"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(pct(raised))}
@@ -163,15 +159,15 @@ function RaiseGauge({raised, soft, hard, escrow}: {raised: bigint; soft: bigint;
           <span
             className="absolute -top-1.5 h-[1.375rem] w-0.5 rounded bg-sun"
             style={{left: `${pct(soft)}%`}}
-            title="Objectif minimal"
+            title="Soft cap"
             aria-hidden="true"
           />
         )}
       </div>
       {escrow && !reachedSoft && (
         <p className="mt-3 max-w-[64ch] text-sm leading-relaxed text-ink-2">
-          Les fonds restent bloqués dans le contrat jusqu'à l'objectif minimal. S'il n'est pas atteint à la fin, chaque
-          acheteur peut se faire rembourser.
+          Funds stay locked in the contract until the soft cap is reached. If it is not reached by the end, every buyer
+          can get a refund.
         </p>
       )}
     </div>

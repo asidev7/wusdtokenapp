@@ -1,4 +1,4 @@
-/** La pièce du jeton, frappée de la marque en escalier (les paliers de prix), en apesanteur au-dessus de son ombre. */
+/** La pièce USDV, frappée du V barré, en apesanteur au-dessus de son ombre. */
 const TICKS = Array.from({length: 72}, (_, i) => (i * 360) / 72);
 
 export function Coin({className = ""}: {className?: string}) {
@@ -45,9 +45,9 @@ export function Coin({className = ""}: {className?: string}) {
             ))}
           </g>
           <circle cx="200" cy="200" r="96" fill="none" stroke="#b073ff" strokeOpacity="0.45" />
-          {/* Marque : les paliers de prix. */}
+          {/* Symbole : le V barré. */}
           <path
-            d="M138 250h31v-31h31v-31h31v-31h31"
+            d="M152 136l48 116 48-116M138 176h124"
             fill="none"
             stroke="url(#coin-mark)"
             strokeWidth="15"

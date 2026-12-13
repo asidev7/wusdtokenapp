@@ -7,9 +7,9 @@ import {Presale} from "../src/Presale.sol";
 /// @notice Toutes ces valeurs sont des EXEMPLES repris du cahier des charges. Elles peuvent être surchargées par
 ///         variables d'environnement dans les scripts de déploiement. Montants en dollars : 18 décimales.
 library PresaleConfig {
-    string internal constant TOKEN_NAME = "MonToken";
-    string internal constant TOKEN_SYMBOL = "MTK";
-    uint256 internal constant TOKEN_SUPPLY = 1_000_000_000 ether; // 1 milliard MTK (18 décimales)
+    string internal constant TOKEN_NAME = "USDV";
+    string internal constant TOKEN_SYMBOL = "USDV";
+    uint256 internal constant TOKEN_SUPPLY = 1_000_000_000 ether; // 1 milliard USDV (18 décimales)
     uint256 internal constant PRESALE_ALLOCATION = 200_000_000 ether; // 20 %
 
     uint256 internal constant MIN_PURCHASE_USD = 10 ether; // 10 USDT
