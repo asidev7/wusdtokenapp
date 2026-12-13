@@ -1,0 +1,28 @@
+[Unit]
+Description=Chaîne Anvil de démonstration de la prévente (wusdtokenapp)
+After=network.target
+
+[Service]
+User=wusd
+Group=wusd
+Environment=HOME=/opt/wusd-demo
+WorkingDirectory=/opt/wusd-demo
+# Un bloc toutes les 2 s : l'heure de la chaîne suit l'horloge, les comptes à rebours de l'interface en dépendent.
+ExecStart=/opt/foundry/bin/anvil --host 127.0.0.1 --port 8545 --chain-id 31337 --block-time 2 --prune-history --silent
+ExecStartPost=/opt/wusd-demo/deploy-chain.sh
+TimeoutStartSec=300
+Restart=always
+RestartSec=5
+
+# Le RPC est public : on borne ce qu'Anvil peut prendre au serveur (anvil_mine en masse, etc.).
+# Environ 70 Mo par jour de blocs ; la remise à zéro nocturne le garde loin de la limite.
+MemoryMax=512M
+CPUQuota=60%
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/wusd-demo
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

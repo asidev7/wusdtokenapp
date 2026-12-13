@@ -1,0 +1,6 @@
+[Unit]
+Description=Remise à zéro de la chaîne de démonstration (redémarrage d'Anvil et redéploiement)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl restart wusd-anvil.service

@@ -1,0 +1,26 @@
+# Secrets — ne jamais commiter
+.env
+.env.*
+!.env.example
+*.key
+keystore/
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/31337/
+contracts/lcov.info
+contracts/coverage/
+
+# Node
+node_modules/
+.next/
+dist/
+*.tsbuildinfo
+
+# Vercel CLI (lien local vers le projet)
+.vercel/
+
+# Divers
+.DS_Store
+*.log

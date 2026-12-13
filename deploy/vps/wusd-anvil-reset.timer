@@ -1,0 +1,10 @@
+[Unit]
+Description=Remise à zéro quotidienne de la chaîne de démonstration
+
+[Timer]
+# 3 h UTC, soit 4 h à Cotonou et à Paris en hiver.
+OnCalendar=*-*-* 03:00:00 UTC
+Persistent=false
+
+[Install]
+WantedBy=timers.target
